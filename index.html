@@ -1,0 +1,2996 @@
+<!DOCTYPE html>
+<html lang="ja" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>王道・受験物理マスター | 高校物理 体系学習アプリ</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Hiragino Kaku Gothic ProN"', '"Noto Sans JP"', 'Inter', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          },
+          colors: {
+            brand: {
+              50: '#eef4ff',
+              100: '#dce7ff',
+              200: '#bfd3ff',
+              500: '#3b6ef5',
+              600: '#2553e0',
+              700: '#1d41b8',
+              900: '#172a6e'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    body { font-feature-settings: "palt"; }
+    .katex { font-size: 1.12em; }
+    .katex-display { overflow-x: auto; overflow-y: hidden; padding: 0.55rem 0; margin: 0.65rem 0; font-size: 1.22em; }
+    .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 9999px; }
+    .glass-card { backdrop-filter: blur(10px); }
+    canvas.sim-canvas { touch-action: none; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 glass-card border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="mobileMenuBtn" class="lg:hidden p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300" aria-label="メニューを開く">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+        <div class="flex items-center gap-2 cursor-pointer" id="logoHomeBtn">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-brand-600 to-indigo-700 text-white flex items-center justify-center font-bold shadow-sm text-sm">
+            物
+          </div>
+          <div class="leading-tight truncate">
+            <div class="font-bold text-sm sm:text-base tracking-tight text-slate-900 dark:text-white truncate">王道・受験物理マスター</div>
+            <div class="text-[10px] text-slate-500 dark:text-slate-400 hidden sm:block">高校物理 全範囲・原理理解から難関大突破へ</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mode Tabs -->
+      <nav class="hidden md:flex items-center gap-1 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl">
+        <button data-nav="dashboard" class="nav-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5">
+          <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i>学習ホーム
+        </button>
+        <button data-nav="study" class="nav-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5">
+          <i data-lucide="book-open" class="w-3.5 h-3.5"></i>講義＆演習
+        </button>
+        <button data-nav="simulator" class="nav-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5">
+          <i data-lucide="activity" class="w-3.5 h-3.5"></i>物理ラボ
+        </button>
+        <button data-nav="formulas" class="nav-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5">
+          <i data-lucide="sigma" class="w-3.5 h-3.5"></i>公式辞典
+        </button>
+        <button data-nav="review" class="nav-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5">
+          <i data-lucide="target" class="w-3.5 h-3.5"></i>復習・模試
+        </button>
+      </nav>
+
+      <!-- Status & Theme -->
+      <div class="flex items-center gap-2">
+        <div class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/60 text-amber-700 dark:text-amber-300 text-xs font-semibold" title="連続学習日数 / 獲得XP">
+          <i data-lucide="flame" class="w-3.5 h-3.5 text-amber-500"></i>
+          <span id="headerStreak">1日</span>
+          <span class="text-amber-400">•</span>
+          <span id="headerXP">0 XP</span>
+        </div>
+        <button id="themeToggleBtn" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition" aria-label="テーマ切替">
+          <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+          <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Bottom-ish Sub-Nav -->
+    <div class="md:hidden flex overflow-x-auto gap-1 px-3 py-1.5 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 no-scrollbar">
+      <button data-nav="dashboard" class="nav-tab shrink-0 px-2.5 py-1 rounded-md text-xs font-semibold">ホーム</button>
+      <button data-nav="study" class="nav-tab shrink-0 px-2.5 py-1 rounded-md text-xs font-semibold">講義＆演習</button>
+      <button data-nav="simulator" class="nav-tab shrink-0 px-2.5 py-1 rounded-md text-xs font-semibold">物理ラボ</button>
+      <button data-nav="formulas" class="nav-tab shrink-0 px-2.5 py-1 rounded-md text-xs font-semibold">公式辞典</button>
+      <button data-nav="review" class="nav-tab shrink-0 px-2.5 py-1 rounded-md text-xs font-semibold">復習・模試</button>
+    </div>
+  </header>
+
+  <!-- Main Shell -->
+  <div class="flex-1 max-w-[1440px] w-full mx-auto flex relative">
+
+    <!-- Sidebar Backdrop (Mobile) -->
+    <div id="sidebarBackdrop" class="fixed inset-0 bg-slate-900/50 z-40 hidden lg:hidden"></div>
+
+    <!-- Left Curriculum Sidebar -->
+    <aside id="curriculumSidebar" class="fixed lg:sticky top-0 lg:top-14 left-0 z-50 lg:z-20 w-72 h-screen lg:h-[calc(100vh-3.5rem)] bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
+      <div class="p-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-400">カリキュラム全16単元</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">進捗: <span id="sidebarProgressText" class="font-bold text-brand-600 dark:text-brand-400">0 / 16</span></div>
+        </div>
+        <button id="closeSidebarBtn" class="lg:hidden p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-2.5 border-b border-slate-100 dark:border-slate-800">
+        <div class="relative">
+          <i data-lucide="search" class="w-3.5 h-3.5 absolute left-2.5 top-2.5 text-slate-400"></i>
+          <input id="unitSearchInput" type="text" placeholder="単元・キーワード検索..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-brand-500 focus:bg-white dark:focus:bg-slate-900 outline-none transition" />
+        </div>
+      </div>
+      <div id="sidebarUnitList" class="flex-1 overflow-y-auto custom-scrollbar p-2 space-y-3"></div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main id="mainContent" class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 overflow-x-hidden">
+      <!-- Dynamic View Container -->
+      <div id="viewContainer"></div>
+    </main>
+
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // 1. CURRICULUM & PROBLEM DATA (ALL 5 FIELDS, 16 UNITS, 32+ RICH PROBLEMS)
+    // =========================================================================
+    const FIELDS = [
+      { id: 'mechanics', name: '第1章：力学', short: '力学', color: 'blue', simId: 'mechanics', desc: 'すべての物理の土台。力の見つけ方と運動方程式・保存則を体系化する。' },
+      { id: 'thermo', name: '第2章：熱力学', short: '熱力学', color: 'orange', simId: 'thermo', desc: 'ミクロな分子運動とマクロな状態量（P, V, T）を第一法則で結びつける。' },
+      { id: 'waves', name: '第3章：波動', short: '波動', color: 'teal', simId: 'waves', desc: '媒質の振動と波の伝播を区別し、干渉・ドップラー効果の本質を掴む。' },
+      { id: 'em', name: '第4章：電磁気', short: '電磁気', color: 'purple', simId: 'em', desc: '目に見えない「場」をイメージし、回路と電磁誘導の法則を自在に操る。' },
+      { id: 'atomic', name: '第5章：原子物理', short: '原子物理', color: 'rose', simId: 'atomic', desc: '古典物理の限界から量子・原子核へ。得点源にしやすい王道パターンを習得。' }
+    ];
+
+    const UNITS = [
+      // ---------------- MECHANICS ----------------
+      {
+        id: 'u1', field: 'mechanics', number: '01', title: '運動の記述と落体・放物運動', level: '基礎〜標準',
+        summary: 'v-tグラフの意味と等加速度直線運動・斜方投射の分解をマスターする。',
+        corePrinciple: '複雑な2次元運動も、互いに直交する「x軸（等速直線運動）」と「y軸（等加速度直線運動）」に分解すれば、1次元の組み合わせとして完全に解ける。',
+        formulas: [
+          { tex: 'v = v_0 + at', name: '速度と時間の関係', deriv: '加速度の定義 $a = \\frac{dv}{dt}$ を積分（または $v-t$ グラフの傾き）より導出。' },
+          { tex: 'x = v_0 t + \\frac{1}{2}at^2', name: '変位と時間の関係', deriv: '$v-t$ グラフの台形の面積 $\\frac{1}{2}(v_0 + v)t$ に $v = v_0+at$ を代入して導出。' },
+          { tex: 'v^2 - v_0^2 = 2ax', name: '時間 t を含まない関係式', deriv: '上の2式から時間 $t$ を消去して導出。仕事とエネルギーの関係 $m(v^2-v_0^2)/2 = max$ とも一致！' }
+        ],
+        blindSpot: '「最高点では速度が0になる」と丸暗記しないこと！斜方投射の最高点では「鉛直成分 $v_y = 0$」になるだけで、水平成分 $v_x = v_0\\cos\\theta$ は残っている。',
+        threeSteps: [
+          '座標軸の向き（正の向き）と原点を最初に図に描き込む。',
+          'x方向（加速度0）とy方向（加速度 $-g$）の初速度を $\\cos\\theta, \\sin\\theta$ で分解する。',
+          '「最高点($v_y=0$)」「地面に落下($y=0$)」など、問題の言葉を数式条件に翻訳する。'
+        ],
+        problems: [
+          {
+            id: 'p1_1', type: 'guided', level: '基礎', title: '斜方投射の最高点と到達距離',
+            question: '地上から初速度 $v_0 = 20\\text{ m/s}$、仰角 $30^\\circ$ で小球を投げ上げた。重力加速度の大きさを $g = 10\\text{ m/s}^2$ とするとき、最高点の高さ $H$ と水平到達距離 $L$ を求めよ。',
+            steps: [
+              {
+                prompt: '【Step 1】初速度の水平成分 $v_{0x}$ と鉛直成分 $v_{0y}$ の正しい組み合わせを選べ。',
+                options: [
+                  '$v_{0x} = 10\\sqrt{3}\\text{ m/s},\\ v_{0y} = 10\\text{ m/s}$',
+                  '$v_{0x} = 10\\text{ m/s},\\ v_{0y} = 10\\sqrt{3}\\text{ m/s}$',
+                  '$v_{0x} = 20\\text{ m/s},\\ v_{0y} = 10\\text{ m/s}$'
+                ],
+                correct: 0,
+                feedback: 'その通り！水平成分は $v_0\\cos 30^\\circ = 20 \\times \\frac{\\sqrt{3}}{2} = 10\\sqrt{3}\\text{ m/s}$、鉛直成分は $v_0\\sin 30^\\circ = 20 \\times \\frac{1}{2} = 10\\text{ m/s}$ です。'
+              },
+              {
+                prompt: '【Step 2】最高点に達するまでの時間 $t_1$ と、最高点の高さ $H$ を求めよ。',
+                options: [
+                  '$t_1 = 1.0\\text{ s},\\ H = 5.0\\text{ m}$',
+                  '$t_1 = 2.0\\text{ s},\\ H = 10\\text{ m}$',
+                  '$t_1 = 1.0\\text{ s},\\ H = 10\\text{ m}$'
+                ],
+                correct: 0,
+                feedback: '完璧！$v_y = v_{0y} - gt = 10 - 10t = 0$ より $t_1 = 1.0\\text{ s}$。高さは $H = 10(1.0) - \\frac{1}{2}(10)(1.0)^2 = 5.0\\text{ m}$ です。'
+              },
+              {
+                prompt: '【Step 3】再び地面に戻るまでの全時間 $T = 2t_1 = 2.0\\text{ s}$ を用いて、水平到達距離 $L$ を求めよ。',
+                options: [
+                  '$L = 20\\sqrt{3}\\text{ m}$',
+                  '$L = 10\\sqrt{3}\\text{ m}$',
+                  '$L = 40\\text{ m}$'
+                ],
+                correct: 0,
+                feedback: '正解！水平方向は等速直線運動なので $L = v_{0x} \\cdot T = 10\\sqrt{3} \\times 2.0 = 20\\sqrt{3}\\text{ m}$ となります。'
+              }
+            ],
+            hints: [
+              '仰角 $30^\\circ$ なので、直角三角形の比 $1 : 2 : \\sqrt{3}$ を使って $v_{0x}, v_{0y}$ に分解しよう。',
+              '最高点では鉛直速度 $v_y = 0$。また $v_y^2 - v_{0y}^2 = -2gH$ でも一発で $H$ が出るぞ。',
+              '放物運動の対称性から、落下までの時間 $T$ は最高点までの時間 $t_1$ のちょうど2倍になる。'
+            ],
+            solution: '水平方向は加速度 $0$ の等速直線運動、鉛直方向は加速度 $-g$ の鉛直投げ上げとして独立に扱うのが王道の鉄則です。$v_{0x} = 10\\sqrt{3}$, $v_{0y} = 10$ より $t_1 = 1.0\\text{ s}$、$H = 5.0\\text{ m}$、$L = v_{0x}\\cdot 2t_1 = 20\\sqrt{3}\\text{ m}$。'
+          },
+          {
+            id: 'p1_2', type: 'numeric', level: '標準', title: '自由落下と鉛直投げ上げの衝突（相対運動）',
+            question: '高さ $30\\text{ m}$ のビルの屋上から小球Aを静かに放した（自由落下）。同時に地上から真上に初速度 $v_0 = 15\\text{ m/s}$ で小球Bを投げ上げた。重力加速度を $g = 10\\text{ m/s}^2$ とする。2つの小球が空中で衝突するのは何秒後か？（数値のみ小数点以下1桁まで可）',
+            answer: 2, tolerance: 0.05, unit: 's',
+            misconceptionCheck: '2つの物体が同じ重力加速度 $g$ を受けるとき、「Aから見たBの相対加速度」は $g - g = 0$ になることに気づけば、実は暗算で解けます！',
+            hints: [
+              '地面を原点 $y=0$ として、時刻 $t$ における A の位置 $y_A$ と B の位置 $y_B$ を立式しよう。',
+              '$y_A = 30 - \\frac{1}{2}gt^2$、$y_B = v_0 t - \\frac{1}{2}gt^2$。',
+              '$y_A = y_B$ とおくと、$-\\frac{1}{2}gt^2$ の項が両辺からキレイに消える！'
+            ],
+            solution: 'Aから見ればBは常に一定の相対速度 $v_0 = 15\\text{ m/s}$ で近づいてきます（両者とも同じ加速度 $-g$ だから相対加速度が0）。よって距離 $30\\text{ m}$ を速さ $15\\text{ m/s}$ で縮めるので $t = 30 / 15 = 2.0\\text{ s}$（高さ $10\\text{ m}$ の空中）で衝突します。'
+          }
+        
+          ,{
+            id: 'p1_3', type: 'symbolic', level: '難関', title: '斜方投射の水平到達距離（次元・極限検算）',
+            question: '水平な地面から初速度 $v_0$、仰角 $\\theta$ で投げ上げた小球が再び地面に落ちるまでの水平到達距離 $L$ を表す正しい文字式はどれか？<strong>単位（次元）と $\\theta = 0^\\circ, 90^\\circ$ の極限</strong>を使って検算し選べ。',
+            options: [
+              '$L = \\frac{v_0^2 \\sin 2\\theta}{g}$',
+              '$L = \\frac{v_0 \\sin 2\\theta}{g}$',
+              '$L = \\frac{v_0^2 \\cos 2\\theta}{g}$',
+              '$L = \\frac{2 v_0^2 \\sin\\theta}{g}$'
+            ],
+            correct: 0,
+            dimensionCheck: '距離 $L$ の次元は $[\\text{m}]$。$v_0^2 / g$ は $(\\text{m/s})^2 / (\\text{m/s}^2) = [\\text{m}]$ で一致！一方 $v_0 / g$ は時間の次元 $[\\text{s}]$ なので即除外できる。',
+            limitCheck: '真上（$\\theta = 90^\\circ$）に投げると水平距離は $0$ になるはず。$\\sin(180^\\circ) = 0$ で一致！一方 $\\cos 2\\theta$ や $\\sin\\theta$ は $\\theta=90^\\circ$ で $0$ にならず矛盾する。',
+            hints: [
+              'まず分母と分子の単位（次元）を調べて、長さ $[\\text{m}]$ にならない式を消去しよう。',
+              '次に $\\theta = 0^\\circ$（水平発射）と $\\theta = 90^\\circ$（真上投げ上げ）で $L=0$ になるか確認しよう。'
+            ],
+            solution: '滞空時間 $T = \\frac{2 v_0 \\sin\\theta}{g}$ と水平速度 $v_0 \\cos\\theta$ の積より $L = \\frac{2 v_0^2 \\sin\\theta \\cos\\theta}{g} = \\frac{v_0^2 \\sin 2\\theta}{g}$。次元 $[\\text{m}]$・極限 $\\theta=0, 90^\\circ$ ともに完璧に整合します。'
+          }
+        ]
+      },
+      {
+        id: 'u2', field: 'mechanics', number: '02', title: '力の図示と運動方程式（束縛条件・摩擦）', level: '基礎〜難関',
+        summary: 'すべての力学問題の心臓部「MA = F」の立て方と、作用・反作用の見分け方。',
+        corePrinciple: '力は「重力（離れた力）」と「接触している物体から受ける力」の2種類しかない。着目物体を1つ決め、触れているものすべてをなぞって力を漏れなく図示せよ。',
+        formulas: [
+          { tex: 'm\\mathbf{a} = \\mathbf{F}', name: 'ニュートンの運動方程式', deriv: '加速度は力に比例し質量に反比例するという自然界の基本原理。因果関係（原因が右辺 $F$、結果が左辺 $ma$）を意識する。' },
+          { tex: 'f_{\\max} = \\mu N,\\quad f\' = \\mu\' N', name: '最大摩擦力と動摩擦力', deriv: '静止摩擦力は $f \\le \\mu N$ の範囲でつり合いに応じて変化する受動的な力。動き出す直前だけ $\\mu N$ となる。' }
+        ],
+        blindSpot: '「重力」と「垂直抗力」は作用・反作用ではない！同じ物体に働いている2力なので「つり合い」の関係。重力の反作用は「物体が地球を引く力」である。',
+        threeSteps: [
+          '着目物体を点線などで囲み、その物体が「受けている力」だけを描く（与える力は描かない）。',
+          '加速度の向きを仮定し、その向きを正とする座標軸をとる。',
+          '軸ごとに「運動方程式 $ma = F$」または「力のつり合い」を立てる。'
+        ],
+        problems: [
+          {
+            id: 'p2_1', type: 'choice', level: '基礎', title: '静止摩擦力の大きさと誤概念チェック',
+            question: '水平な粗い床の上に質量 $4.0\\text{ kg}$ の物体が置かれている。床との静止摩擦係数は $\\mu = 0.50$、動摩擦係数は $\\mu\' = 0.30$、重力加速度は $g = 10\\text{ m/s}^2$ である。この物体を水平方向に $10\\text{ N}$ の力で引いたとき、物体にはたらく摩擦力の大きさは何 $\\text{N}$ か？',
+            options: [
+              '20 N（最大摩擦力）',
+              '10 N（静止したまま）',
+              '12 N（動摩擦力 $\\mu\'N$）',
+              '0 N（動き出さないから）'
+            ],
+            correct: 1,
+            optionFeedback: [
+              '惜しい！$20\\text{ N}$ は「動き出す直前の限界（最大摩擦力）」です。もし $10\\text{ N}$ で引いて摩擦力が $20\\text{ N}$ あったら、引いた方向と逆に動き出してしまいますよね！',
+              '大正解！最大摩擦力 $f_{\\max} = \\mu N = 0.50 \\times (4.0 \\times 10) = 20\\text{ N}$ です。引く力 $10\\text{ N}$ は $20\\text{ N}$ より小さいため物体は動かず、静止摩擦力は引く力とつり合って $10\\text{ N}$ になります。',
+              'まだ物体は動き出していないので、動摩擦係数 $\\mu\'$ は使いません。まず最大摩擦力と比較しましょう。',
+              'もし摩擦力が $0\\text{ N}$ なら、$10\\text{ N}$ の力で物体は加速してしまいます。静止している＝力がつり合っています。'
+            ],
+            hints: [
+              'まず最大摩擦力 $f_{\\max} = \\mu N$ を計算してみよう。垂直抗力 $N = mg = 40\\text{ N}$。',
+              '$f_{\\max} = 0.50 \\times 40 = 20\\text{ N}$。引く力 $10\\text{ N}$ と比べてみよう。',
+              '最大摩擦力より小さい力で引いた場合、物体は静止し、静止摩擦力は外力と等しくなる。'
+            ],
+            solution: '最大摩擦力 $f_{\\max} = \\mu N = 0.50 \\times 40 = 20\\text{ N}$。外力 $10\\text{ N} < 20\\text{ N}$ なので物体は静止し続け、力のつり合いより静止摩擦力は $10\\text{ N}$。'
+          },
+          {
+            id: 'p2_2', type: 'numeric', level: '標準', title: '定滑車でつながれた2物体の加速度',
+            question: 'なめらかな水平面上に質量 $M = 3.0\\text{ kg}$ の物体Aがあり、軽い糸でなめらかな定滑車を通して質量 $m = 1.0\\text{ kg}$ の物体Bが鉛直につるされている。静かに放したとき、物体A, Bの加速度の大きさ $a$ は何 $\\text{m/s}^2$ か？ ($g = 10\\text{ m/s}^2$)',
+            answer: 2.5, tolerance: 0.05, unit: 'm/s^2',
+            hints: [
+              '糸の張力を $T$ として、物体Aと物体Bそれぞれについて運動方程式を立てよう。',
+              'A: $Ma = T$、B: $ma = mg - T$（Aは右向き正、Bは下向き正）。',
+              '2式を足し合わせると張力 $T$ が消去され、$(M+m)a = mg$ になる！'
+            ],
+            solution: '系全体の運動方程式 $(M+m)a = mg$ より、$a = \\frac{1.0 \\times 10}{3.0 + 1.0} = \\frac{10}{4.0} = 2.5\\text{ m/s}^2$。基本解法では「内力（張力T）は両式を足すと消える」ことを見越して素早く連立します。'
+          }
+        
+          ,{
+            id: 'p2_3', type: 'diagram', level: '難関', title: '粗い斜面を滑り下りる物体の力の作図',
+            question: '傾角 $\\theta$ の粗い斜面を、物体が<strong>滑り下りている</strong>。この物体に働いている「本当の力」だけを下の図からすべて選択せよ（架空の力を混ぜないこと！）。',
+            scene: 'incline',
+            vectors: [
+              { id: 'mg', label: '重力 $mg$（鉛直下向き）', x1: 180, y1: 105, x2: 180, y2: 175, color: '#3b82f6' },
+              { id: 'N', label: '垂直抗力 $N$（斜面に垂直上向き）', x1: 180, y1: 105, x2: 145, y2: 52, color: '#10b981' },
+              { id: 'f', label: '動摩擦力 $f\'$（斜面に沿って上向き）', x1: 180, y1: 105, x2: 232, y2: 72, color: '#f59e0b' },
+              { id: 'ma', label: '慣性力・推進力 $ma$（斜面下向き）', x1: 180, y1: 105, x2: 128, y2: 138, color: '#ef4444' },
+              { id: 'reaction', label: '物体が斜面を押す力', x1: 180, y1: 105, x2: 215, y2: 158, color: '#a855f7' }
+            ],
+            correctIds: ['mg', 'N', 'f'],
+            trapFeedback: {
+              ma: '「斜面下向きの推進力」や「$ma$」は力ではありません！それは重力の斜面成分 $mg\\sin\\theta$ によって生じる「結果（加速度）」です。',
+              reaction: '「物体が斜面を押す力」は物体が<strong>与えている力</strong>であり、物体が<strong>受けている力</strong>ではありません。'
+            },
+            hints: [
+              '力は「重力」と「接触しているもの（斜面）から受ける力」の2種類だけ。',
+              '動摩擦力は「運動を妨げる向き」に働く。滑り下りているので斜面上向き！'
+            ],
+            solution: '着目物体が受けている力は①重力 $mg$（鉛直下向き）、②斜面からの垂直抗力 $N$、③斜面からの動摩擦力 $f\'$（運動と逆の斜面上向き）の3つだけです。'
+          }
+        ]
+      },
+      {
+        id: 'u3', field: 'mechanics', number: '03', title: '仕事と力学的エネルギー保存則', level: '基礎〜標準',
+        summary: '運動方程式を空間積分して得られるエネルギーの法則。非保存力の扱いをマスター。',
+        corePrinciple: '力学的エネルギーは「いつも保存する」わけではない！重力・弾性力以外の力（摩擦力や外力）が仕事をした分だけ、力学的エネルギーは増減する。',
+        formulas: [
+          { tex: '\\Delta E = W_{\\text{非保存力}}', name: 'エネルギー原理（仕事とエネルギーの関係）', deriv: '運動方程式 $m a = F_{\\text{保存}} + F_{\\text{非保存}}$ の両辺を移動距離で積分することで導かれる最重要式。' },
+          { tex: '\\frac{1}{2}mv^2 + mgh + \\frac{1}{2}kx^2 = \\text{一定}', name: '力学的エネルギー保存則', deriv: '$W_{\\text{非保存力}} = 0$ の特別な場合として上の式から直ちに導かれる。' }
+        ],
+        blindSpot: '垂直抗力は「常に仕事をしない」とは限らない！動く斜面の上を物体が滑るときなど、物体の変位の向きが斜面と垂直でない場合は垂直抗力も仕事をする。',
+        threeSteps: [
+          '変化の前（状態1）と後（状態2）の図を並べて描く。',
+          '働いているすべての力をリストアップし、「保存力（重力・ばね）」と「非保存力（垂直抗力・摩擦力・張力・外力）」に分類する。',
+          '非保存力が仕事をするなら $(E_2 - E_1) = W_{\\text{非保存力}}$、しないなら $E_1 = E_2$ を立てる。'
+        ],
+        problems: [
+          {
+            id: 'p3_1', type: 'numeric', level: '標準', title: 'ばねと粗い水平面を含むエネルギー収支',
+            question: 'ばね定数 $k = 200\\text{ N/m}$ のばねを $0.20\\text{ m}$ 縮めて質量 $m = 1.0\\text{ kg}$ の小物体を押し当てて静かに放した。ばねが自然長に戻った点から先は動摩擦係数 $\\mu\' = 0.20$ の粗い水平面になっている。小物体は自然長の位置から何 $\\text{m}$ 滑って止まるか？ ($g = 10\\text{ m/s}^2$)',
+            answer: 2.0, tolerance: 0.05, unit: 'm',
+            hints: [
+              '最初（ばねを縮めた状態）のエネルギーは弾性エネルギー $\\frac{1}{2}kx^2$ のみ。',
+              '最後（止まった状態）の運動エネルギーも位置エネルギーも $0$。',
+              'その間に動摩擦力 $f\' = \\mu\' mg$ が負の仕事 $-f\' L$ をしたから、$0 - \\frac{1}{2}kx^2 = -\\mu\' mg L$。'
+            ],
+            solution: 'エネルギー原理より $\\frac{1}{2} k x^2 = \\mu\' m g L$。代入すると $\\frac{1}{2}(200)(0.20)^2 = 0.20 \\times 1.0 \\times 10 \\times L$ $\\Rightarrow 4.0 = 2.0 L \\Rightarrow L = 2.0\\text{ m}$。'
+          }
+        
+          ,{
+            id: 'p3_2', type: 'guided', level: '標準', title: '粗い斜面とばねを含むエネルギー収支',
+            question: '傾角 $30^\\circ$ の粗い斜面の最下端にばね定数 $k = 100\\text{ N/m}$ のばねが固定されている。ばねの自然長の位置から斜面に沿って上方に $L = 1.0\\text{ m}$ 離れた点から質量 $m = 2.0\\text{ kg}$ の小物体を静かに滑らせたところ、ばねを $x = 0.20\\text{ m}$ 縮めて一瞬静止した。重力加速度 $g = 10\\text{ m/s}^2$ として、動摩擦係数 $\\mu\'$（近似値でなく正確な分数・小数）を求める手順を辿れ。',
+            steps: [
+              {
+                prompt: '【Step 1】小物体がスタートから最下点（縮み $x=0.20\\text{ m}$）まで斜面に沿って移動した総距離 $d$ と、下がった鉛直高さ $h$ はいくらか？',
+                options: [
+                  '$d = 1.20\\text{ m},\\ h = 0.60\\text{ m}$',
+                  '$d = 1.00\\text{ m},\\ h = 0.50\\text{ m}$',
+                  '$d = 1.20\\text{ m},\\ h = 0.60\\sqrt{3}\\text{ m}$'
+                ],
+                correct: 0,
+                feedback: '正解！自然長まで $1.0\\text{ m}$＋ばねを縮めた分 $0.20\\text{ m}$ なので総距離 $d = 1.20\\text{ m}$。傾角 $30^\\circ$ より下がった高さは $h = 1.20 \\sin 30^\\circ = 0.60\\text{ m}$ です！'
+              },
+              {
+                prompt: '【Step 2】重力の位置エネルギー減少量 $mgh$ と、ばねの弾性エネルギー増加量 $\\frac{1}{2}kx^2$ の差が、動摩擦力のした仕事（熱）に等しい。動摩擦力がした仕事の大きさ $|W_f|$ は何 $\\text{J}$ か？',
+                options: [
+                  '$10.0\\text{ J}$',
+                  '$12.0\\text{ J}$',
+                  '$2.0\\text{ J}$'
+                ],
+                correct: 0,
+                feedback: 'その通り！$mgh = 2.0 \\times 10 \\times 0.60 = 12.0\\text{ J}$、$\\frac{1}{2}kx^2 = \\frac{1}{2}(100)(0.20)^2 = 2.0\\text{ J}$。よって失われた力学的エネルギー $|W_f| = 12.0 - 2.0 = 10.0\\text{ J}$ です。'
+              }
+            ],
+            hints: [
+              'ばねを縮めている間も小物体は斜面上を動いているので、移動距離は $L + x = 1.20\\text{ m}$。',
+              'エネルギー原理：$(E_{\\text{後}} - E_{\\text{前}}) = W_{\\text{非保存力}}$。'
+            ],
+            solution: 'エネルギー収支より $mgh - \\frac{1}{2}kx^2 = \\mu\' (mg\\cos 30^\\circ) d$。よって $12.0 - 2.0 = 10.0 = \\mu\' (10\\sqrt{3}) \\times 1.20 \\Rightarrow \\mu\' = \\frac{5}{6\\sqrt{3}} \\approx 0.48$ と求まります。'
+          }
+          ,{
+            id: 'p3_3', type: 'symbolic', level: '難関', title: '鉛直円運動の最上点通過条件（次元・極限検算）',
+            question: '長さ $l$ の軽い糸におもりをつけ、最下点で水平に初速度 $v_0$ を与えて鉛直面内で1回転させた。糸がたるまずに最高点を通過するための最小の初速度 $v_0$ はどれか？',
+            options: [
+              '$v_0 = \\sqrt{2gl}$',
+              '$v_0 = \\sqrt{4gl}$',
+              '$v_0 = \\sqrt{5gl}$',
+              '$v_0 = 5gl$'
+            ],
+            correct: 2,
+            dimensionCheck: '速度 $v_0$ の次元は $[\\text{m/s}]$。$\\sqrt{gl}$ は $\\sqrt{(\\text{m/s}^2)\\cdot \\text{m}} = [\\text{m/s}]$ で一致。$5gl$ は $[\\text{m}^2/\\text{s}^2]$（速度の2乗）なので除外できる。',
+            limitCheck: 'もし最高点で速度 $0$ で良ければ $m v_0^2 / 2 = mg(2l) \\Rightarrow v_0 = \\sqrt{4gl}$ だが、糸がたるまないためには最高点でも張力 $T \\ge 0$（つまり $v_{\\text{頂}} \\ge \\sqrt{gl}$）が必要！よって $\\sqrt{4gl}$ より大きい $\\sqrt{5gl}$ になる。',
+            hints: [
+              '最高点での速さ $v$ とすると、円運動の運動方程式 $m\\frac{v^2}{l} = mg + T$ で $T \\ge 0$。',
+              '最下点と最高点のエネルギー保存 $\\frac{1}{2}mv_0^2 = \\frac{1}{2}mv^2 + mg(2l)$ に $v^2 \\ge gl$ を代入！'
+            ],
+            solution: '最高点の条件 $v^2 \\ge gl$ とエネルギー保存 $\\frac{1}{2}v_0^2 = \\frac{1}{2}v^2 + 2gl$ より $v_0^2 \\ge gl + 4gl = 5gl \\Rightarrow v_0 = \\sqrt{5gl}$。'
+          }
+        ]
+      },
+      {
+        id: 'u4', field: 'mechanics', number: '04', title: '運動量と力積・反発係数', level: '標準〜難関',
+        summary: '衝突・分裂・合体で無敵の武器となる運動量保存則と、相対速度のルール。',
+        corePrinciple: 'エネルギーは衝突時の熱や音で失われることが多いが、「外力が働かない（または内力に比べて無視できる）瞬間」の運動量の総和は100%保存する！',
+        formulas: [
+          { tex: 'm\\mathbf{v}\' - m\\mathbf{v} = \\mathbf{F}\\Delta t', name: '運動量の変化＝力積（ベクトル式！）', deriv: '運動方程式 $m\\frac{\\Delta \\mathbf{v}}{\\Delta t} = \\mathbf{F}$ の両辺に $\\Delta t$ を掛けて導出。' },
+          { tex: 'm_1 \\mathbf{v}_1 + m_2 \\mathbf{v}_2 = m_1 \\mathbf{v}_1\' + m_2 \\mathbf{v}_2\'', name: '運動量保存則', deriv: '2物体間の内力は作用・反作用で大きさ等しく逆向きなので、力積の和がゼロになることから導出。' },
+          { tex: 'e = -\\frac{v_1\' - v_2\'}{v_1 - v_2}', name: '反発係数（はねかえり係数）の式', deriv: '衝突前後の「遠ざかる相対速度 / 近づく相対速度」。面の法線方向にのみ適用する！' }
+        ],
+        blindSpot: '運動量は「ベクトル（向き付き）」である！1次元でも逆向きの速度には必ずマイナス符号をつけ忘れないこと。',
+        threeSteps: [
+          '衝突・分裂の「直前」と「直後」の速度ベクトルを図に描く（向きを正の軸で統一）。',
+          '外力の有無を確認し、保存する方向について運動量保存則を立てる。',
+          '反発係数 $e$ の式と連立する（完全弾性衝突 $e=1$ ならエネルギー保存も可）。'
+        ],
+        problems: [
+          {
+            id: 'p4_1', type: 'choice', level: '標準', title: '動く台上の物体（水平方向運動量保存）',
+            question: 'なめらかな水平面上に質量 $M$ のなめらかな曲面をもつ台が静止している。その高さ $h$ の位置から質量 $m$ の小物体を静かに滑らせた。小物体が台から水平に飛び出す瞬間、台の速さ $V$ はいくらか（ただし $m=1.0\\text{ kg}, M=3.0\\text{ kg}, h=0.60\\text{ m}, g=10\\text{ m/s}^2$ とする）？',
+            options: ['2.0 m/s', '3.0 m/s', '1.0 m/s', '4.0 m/s'],
+            correct: 2,
+            optionFeedback: [
+              '惜しい！台の動きを考慮せずに計算すると大きくなりすぎます。',
+              'それは小物体が飛び出す速さ $v = 3V = 3.0\\text{ m/s}$ です。求めたいのは台の速さ $V$ です！',
+              '大正解！水平方向の運動量保存 $0 = mv - MV \\Rightarrow v = 3V$ と、力学的エネルギー保存 $mgh = \\frac{1}{2}mv^2 + \\frac{1}{2}MV^2$ を連立すると、$6.0 = 4.5V^2 + 1.5V^2 = 6.0V^2$ より $V = 1.0\\text{ m/s}$ となります！',
+              'エネルギーの分配を再確認しましょう。'
+            ],
+            hints: [
+              '水平方向には外力が働かないので、水平方向の運動量保存則が成り立つ。',
+              '最初は静止しているので $0 = mv - MV$（$v$ は小物体、$V$ は台の速さ）。',
+              'すべての面がなめらかなので力学的エネルギーも保存する！'
+            ],
+            solution: '水平方向の運動量保存より $mv = MV \\Rightarrow v = 3V$。力学的エネルギー保存より $mgh = \\frac{1}{2}mv^2 + \\frac{1}{2}MV^2$。数値を代入すると $1.0 \\times 10 \\times 0.60 = \\frac{1}{2}(1.0)(3V)^2 + \\frac{1}{2}(3.0)V^2 \\Rightarrow 6.0 = 6.0V^2 \\Rightarrow V = 1.0\\text{ m/s}$。一般式 $V = \\sqrt{\\frac{2m^2gh}{M(M+m)}}$ も文字で導けるようにしよう！'
+          }
+        
+          ,{
+            id: 'p4_2', type: 'numeric', level: '標準', title: '床との斜め衝突とはねかえり係数',
+            question: 'なめらかな水平な床に向かって、速さ $10\\sqrt{2}\\text{ m/s}$ の小球が床となす角 $45^\\circ$ で衝突した。床との反発係数（はねかえり係数）が $e = 0.50$ のとき、衝突直後の小球の速度の「鉛直上向き成分」は何 $\\text{m/s}$ か？',
+            answer: 5.0, tolerance: 0.05, unit: 'm/s',
+            hints: [
+              '斜め衝突では「面に平行な成分」と「面に垂直な成分」に分解する。',
+              '衝突直前の鉛直下向き成分は $10\\sqrt{2} \\sin 45^\\circ = 10\\text{ m/s}$。',
+              'はねかえり係数 $e$ は垂直成分だけに掛かるので $v_y\' = e v_y$。'
+            ],
+            solution: '床はなめらかなので水平成分 $10\\text{ m/s}$ は不変。鉛直成分は衝突前 $10\\text{ m/s}$ なので、衝突後は $e \\times 10 = 0.50 \\times 10 = 5.0\\text{ m/s}$ になります。'
+          }
+          ,{
+            id: 'p4_3', type: 'symbolic', level: '難関', title: '2体完全弾性衝突の速度式（極限チェック）',
+            question: '一直線上で質量 $m_1$ の物体（初速度 $v_1$）が静止している質量 $m_2$ の物体に完全弾性衝突（$e=1$）した。衝突後の物体1の速度 $v_1\'$ を表す正しい式を、<strong>$m_1 = m_2$ および $m_2 \\gg m_1$ の極限</strong>で検算して選べ。',
+            options: [
+              '$v_1\' = \\frac{m_1 - m_2}{m_1 + m_2} v_1$',
+              '$v_1\' = \\frac{m_1 + m_2}{m_1 - m_2} v_1$',
+              '$v_1\' = \\frac{2m_1}{m_1 + m_2} v_1$',
+              '$v_1\' = \\frac{m_2 - m_1}{m_1 + m_2} v_1$'
+            ],
+            correct: 0,
+            dimensionCheck: 'すべての式で質量比 $\\times v_1$ なので次元は $[\\text{m/s}]$ で同じ。この場合は「極限チェック」が威力を発揮する！',
+            limitCheck: '① $m_1 = m_2$（同質量衝突）なら物体1はピタリと止まり（$v_1\' = 0$）、物体2が $v_1$ で動くはず。Cは $v_1$ になりNG、Bは分母0で破綻！ ② $m_2 \\gg m_1$（重い壁に衝突）なら逆向きに跳ね返るので $v_1\' \\approx -v_1$ になるはず。Dは $+v_1$ になりNG、Aだけが $-v_1$ で正解！',
+            hints: [
+              '同じ質量 $m_1 = m_2$ のビリヤード玉を正面衝突させると、手前の玉は止まる（$v_1\'=0$）。',
+              '巨大な壁（$m_2 \\to \\infty$）にぶつかると、速さそのまま逆向き（$v_1\' \\to -v_1$）に跳ね返る。'
+            ],
+            solution: '運動量保存 $m_1 v_1 = m_1 v_1\' + m_2 v_2\'$ と $e = 1 = -\\frac{v_1\'-v_2\'}{v_1}$ の連立より $v_1\' = \\frac{m_1 - m_2}{m_1 + m_2} v_1$。極限チェックだけで瞬時に検算できます。'
+          }
+        ]
+      },
+      {
+        id: 'u5', field: 'mechanics', number: '05', title: '円運動・単振動・万有引力', level: '標準〜難関',
+        summary: '加速度運動の集大成。向心力・復元力 $F=-Kx$ とケプラーの法則を統一的に理解する。',
+        corePrinciple: '「円運動を真横から見た影が単振動」である！単振動は公式を覚えるのではなく、運動方程式を $ma = -K(x - x_0)$ の形に整理して $\\omega = \\sqrt{K/m}$ と中心 $x_0$ を読み取るだけで9割解ける。',
+        formulas: [
+          { tex: 'a = r\\omega^2 = \\frac{v^2}{r}', name: '等速円運動の向心加速度', deriv: '微小時間 $\\Delta t$ での速度ベクトルの変化 $\\Delta v = v\\Delta\\theta$ を $\\Delta t$ で割り、$v=r\\omega$ を用いて導出。' },
+          { tex: 'T = 2\\pi\\sqrt{\\frac{m}{K}}', name: '単振動の周期', deriv: '運動方程式 $ma = -K(x-x_0)$ より角振動数 $\\omega = \\sqrt{K/m}$ が決まり、$T = 2\\pi/\\omega$ から導出。' },
+          { tex: 'F = G\\frac{Mm}{r^2},\\quad U = -G\\frac{Mm}{r}', name: '万有引力と位置エネルギー（無限遠基準）', deriv: '無限遠 $r=\\infty$ を基準0として、引力を無限遠まで積分して位置エネルギーが負になることを導出。' }
+        ],
+        blindSpot: '「遠心力」と「向心力」を同時に描いてはいけない！静止系（外から見た立場）では「向心力」、回転座標系（一緒に乗った立場）では「外向きの遠心力と力のつり合い」を使う。立場を混ぜないこと！',
+        threeSteps: [
+          '円運動なら「中心向き」に軸をとり、中心向きの合力 $= m\\frac{v^2}{r}$ を立てる。',
+          '単振動なら、まずつり合いの位置（中心 $x_0$）を求め、中心からのずれ $X$ に対して $m\\ddot{X} = -KX$ を作る。',
+          '万有引力では「面積速度一定（角運動量保存）」と「力学的エネルギー保存」の2本柱で攻める。'
+        ],
+        problems: [
+          {
+            id: 'p5_1', type: 'numeric', level: '標準', title: '鉛直ばね振り子の単振動（周期と中心）',
+            question: 'ばね定数 $k = 40\\text{ N/m}$ の軽いばねに質量 $m = 0.40\\text{ kg}$ のおもりをつるして単振動させた。この単振動の角振動数 $\\omega$ は何 $\\text{rad/s}$ か？',
+            answer: 10, tolerance: 0.1, unit: 'rad/s',
+            hints: [
+              '鉛直ばね振り子でも、つり合いの位置から測れば運動方程式は $ma = -kx$ になる（重力は中心をずらすだけ！）。',
+              '角振動数 $\\omega = \\sqrt{\\frac{k}{m}}$ を使う。',
+              '$\\sqrt{40 / 0.40} = \\sqrt{100}$ を計算しよう。'
+            ],
+            solution: '重力が働いても振動の復元力定数 $K$ はばね定数 $k$ のまま変わりません。よって $\\omega = \\sqrt{\\frac{k}{m}} = \\sqrt{\\frac{40}{0.40}} = 10\\text{ rad/s}$。'
+          }
+        
+          ,{
+            id: 'p5_2', type: 'diagram', level: '標準', title: '円錐振り子に働く力の作図（静止系）',
+            question: '天井からつるした糸のおもりが水平面内で等速円運動（円錐振り子）をしている。<strong>地面に静止した観測者（静止系）から見たとき</strong>、おもりに働いている「本当の力」だけをすべて選べ。',
+            scene: 'circular',
+            vectors: [
+              { id: 'mg', label: '重力 $mg$（鉛直下向き）', x1: 180, y1: 130, x2: 180, y2: 195, color: '#3b82f6' },
+              { id: 'T', label: '糸の張力 $T$（糸に沿って斜め上向き）', x1: 180, y1: 130, x2: 120, y2: 45, color: '#10b981' },
+              { id: 'centrifugal', label: '遠心力 $mr\\omega^2$（外向き）', x1: 180, y1: 130, x2: 245, y2: 130, color: '#ef4444' },
+              { id: 'centripetal', label: '独立した別の力としての「向心力」', x1: 180, y1: 130, x2: 115, y2: 130, color: '#f59e0b' }
+            ],
+            correctIds: ['mg', 'T'],
+            trapFeedback: {
+              centrifugal: '静止系（外から見た立場）では「遠心力」は存在しません！遠心力は回転系に乗ったときだけ登場する見かけの力です。',
+              centripetal: '「向心力」は重力や張力とは別に存在する第3の力ではなく、張力 $T$ の水平成分（合力の名前）にすぎません。重ねて描くと二重カウントになります！'
+            },
+            hints: [
+              'おもりは「地球（重力）」と「糸（張力）」の2つとしか相互作用していません。',
+              '静止系では向心力という別個の力を描き足してはいけません。'
+            ],
+            solution: '静止系でおもりに働く力は「重力 $mg$」と「糸の張力 $T$」の2つだけです。張力の水平成分 $T\\sin\\theta$ が向心力の役割を果たし、$mr\\omega^2 = T\\sin\\theta$ となります。'
+          }
+          ,{
+            id: 'p5_3', type: 'symbolic', level: '難関', title: '第一宇宙速度の導出と次元チェック',
+            question: '地球（質量 $M$、半径 $R$、万有引力定数 $G$）の地表すれすれを円軌道で回る人工衛星の速さ（第一宇宙速度 $v_1$）として正しい式はどれか？',
+            options: [
+              '$v_1 = \\sqrt{\\frac{GM}{R^2}}$',
+              '$v_1 = \\sqrt{\\frac{GM}{R}}$',
+              '$v_1 = \\sqrt{\\frac{2GM}{R}}$',
+              '$v_1 = \\frac{GM}{R}$'
+            ],
+            correct: 1,
+            dimensionCheck: '地表の重力加速度 $g = \\frac{GM}{R^2}$ を使うと、$\\sqrt{\\frac{GM}{R}} = \\sqrt{gR}$ となり、次元は $\\sqrt{(\\text{m/s}^2)\\cdot \\text{m}} = [\\text{m/s}]$！Aは $\\sqrt{g}$ になり次元が違う。',
+            limitCheck: 'なお $\\sqrt{\\frac{2GM}{R}}$ は地球の重力圏を脱出する「第二宇宙速度（脱出速度）」で、第一宇宙速度の $\\sqrt{2}$ 倍！',
+            hints: [
+              '円運動の運動方程式 $m\\frac{v_1^2}{R} = G\\frac{Mm}{R^2}$ を解こう。',
+              'また $GM = gR^2$ を使って $g$ と $R$ で次元チェックしてみよう。'
+            ],
+            solution: '$m\\frac{v_1^2}{R} = G\\frac{Mm}{R^2}$ より $v_1 = \\sqrt{\\frac{GM}{R}} = \\sqrt{gR} \\approx 7.9\\text{ km/s}$。'
+          }
+        ]
+      },
+
+      // ---------------- THERMODYNAMICS ----------------
+      {
+        id: 'u6', field: 'thermo', number: '06', title: '気体の状態方程式と気体分子運動論', level: '基礎〜標準',
+        summary: '理想気体の状態方程式 $PV=nRT$ と、分子1個の衝突から温度の正体を導く。',
+        corePrinciple: '「温度 $T$ の正体は、気体分子1個あたりの平均運動エネルギーである！」このミクロとマクロの架け橋が気体分子運動論のゴール。',
+        formulas: [
+          { tex: 'PV = nRT', name: '理想気体の状態方程式', deriv: 'ボイル・シャルルの法則 $PV/T = \\text{一定}$ がモル数 $n$ に比例することから統合。' },
+          { tex: '\\frac{1}{2}m\\overline{v^2} = \\frac{3}{2}k_B T', name: '分子の平均運動エネルギーと絶対温度', deriv: '立方体容器の壁への分子衝突による力積から圧力 $P = \\frac{Nm\\overline{v^2}}{3V}$ を導き、$PV=nRT$ と比較して導出。' },
+          { tex: 'U = \\frac{3}{2}nRT\\quad (\\text{単原子分子})', name: '理想気体の内部エネルギー', deriv: '分子1個の運動エネルギー $\\frac{3}{2}k_B T$ に全分子数 $N = n N_A$ を掛けて導出。' }
+        ],
+        blindSpot: '内部エネルギー $U = \\frac{3}{2}nRT$ は「単原子分子理想気体」のときだけ係数 $\\frac{3}{2}$！二原子分子などでは回転の自由度が加わり $\\frac{5}{2}nRT$ になる（問題文の条件を必ず確認）。',
+        threeSteps: [
+          '気体の問題を見たら、まず「物質量 $n$（または分子数 $N$）が一定か変化するか」を確認する。',
+          '各状態の $(P, V, T)$ を図の横に書き出し、$PV = nRT$ を適用する。',
+          'ピストンが動くときは「ピストンの力のつり合い」で圧力 $P$ を決める！'
+        ],
+        problems: [
+          {
+            id: 'p6_1', type: 'choice', level: '標準', title: '絶対温度と分子の二乗平均速度',
+            question: 'ある単原子分子理想気体の絶対温度を $300\\text{ K}$ から $1200\\text{ K}$ に上げた。このとき、気体分子の速さ（二乗平均速度 $\\sqrt{\\overline{v^2}}$）は何倍になるか？',
+            options: ['4倍', '2倍', '√2倍', '変わらない'],
+            correct: 1,
+            optionFeedback: [
+              'よく引っかかるワナです！4倍になるのは「運動エネルギー」であり、速さそのものではありません。',
+              '正解！$\\frac{1}{2}m\\overline{v^2} = \\frac{3}{2}k_B T$ より、速さの「2乗」が絶対温度 $T$ に比例します。$T$ が4倍になると、速さは $\\sqrt{4} = 2$ 倍になります！',
+              '$T$ が2倍になったときの倍率です。$1200 / 300 = 4$ 倍ですよ。',
+              '温度は分子の激しさそのものなので、必ず速くなります。'
+            ],
+            hints: [
+              '分子の平均運動エネルギー $\\frac{1}{2}m\\overline{v^2}$ は絶対温度 $T$ に比例する。',
+              'つまり $v^2 \\propto T$ なので、$v \\propto \\sqrt{T}$ である。'
+            ],
+            solution: '絶対温度が $300\\text{ K} \\to 1200\\text{ K}$（4倍）になると、運動エネルギーは4倍、速さは $\\sqrt{4} = 2$ 倍になります。'
+          }
+        
+          ,{
+            id: 'p6_2', type: 'numeric', level: '標準', title: 'コックで連結した2容器の混合気体',
+            question: '体積 $2.0\\text{ L}$、圧力 $3.0 \\times 10^5\\text{ Pa}$ の容器Aと、体積 $4.0\\text{ L}$、圧力 $1.5 \\times 10^5\\text{ Pa}$ の容器Bを細い管（体積無視）でつなぎ、コックを開いて全体の温度を一定に保った。十分に時間が経ったあとの圧力は何 $\\times 10^5\\text{ Pa}$ か？（例：$2.5 \\times 10^5\\text{ Pa}$ なら `2.5` と入力）',
+            answer: 2.0, tolerance: 0.05, unit: '×10^5 Pa',
+            hints: [
+              'コックの開閉前後で「全体の物質量 $n_A + n_B$」は保存する！',
+              '温度 $T$ が一定なので $P_A V_A + P_B V_B = P_{\\text{後}} (V_A + V_B)$ が成り立つ。'
+            ],
+            solution: '物質量保存 $n_A + n_B = n\'$ に $n = \\frac{PV}{RT}$ を代入すると、$T$ が消えて $P_A V_A + P_B V_B = P(V_A + V_B)$。よって $(3.0\\times 2.0) + (1.5\\times 4.0) = P(2.0+4.0) \\Rightarrow 12.0 = 6.0 P \\Rightarrow P = 2.0 \\times 10^5\\text{ Pa}$。'
+          }
+          ,{
+            id: 'p6_3', type: 'symbolic', level: '難関', title: '気体分子運動論の圧力式（次元検算）',
+            question: '体積 $V$ の容器内に質量 $m$ の気体分子が $N$ 個入っており、速さの2乗平均が $\\overline{v^2}$ であるとき、気体の圧力 $P$ を表す正しい式はどれか？',
+            options: [
+              '$P = \\frac{N m \\overline{v^2}}{3 V}$',
+              '$P = \\frac{N m \\overline{v}}{3 V}$',
+              '$P = \\frac{N m \\overline{v^2}}{3 V^2}$',
+              '$P = \\frac{3 N m \\overline{v^2}}{V}$'
+            ],
+            correct: 0,
+            dimensionCheck: '圧力 $P$ の次元は 力÷面積 $= [\\text{J}/\\text{m}^3]$（エネルギー密度！）。$N m \\overline{v^2} / V$ は（エネルギー）÷（体積）で一致！Bは速度1乗、Cは $V^2$ で分母が過剰なので除外。',
+            limitCheck: '3次元空間の等方性から $\\overline{v_x^2} = \\frac{1}{3}\\overline{v^2}$ になるため、係数には必ず $1/3$ が現れる。',
+            hints: [
+              '圧力 $\\times$ 体積（$PV$）はエネルギー $[\\text{J}]$ の次元を持つ！',
+              '3次元空間の3方向の均等性より係数 $1/3$ が付く。'
+            ],
+            solution: '1個の分子が壁に与える時間平均の力 $\\frac{m v_x^2}{L}$ を全分子で足し、$v_x^2 = \\frac{1}{3}\\overline{v^2}$ を用いると $P = \\frac{Nm\\overline{v^2}}{3V}$ が導かれます。'
+          }
+        ]
+      },
+      {
+        id: 'u7', field: 'thermo', number: '07', title: '熱力学第一法則と4つの状態変化・熱効率', level: '標準〜難関',
+        summary: 'エネルギー保存則の熱版 $Q = \\Delta U + W$ を用いて、$P-V$ グラフと熱サイクルを完全攻略する。',
+        corePrinciple: '気体が外部にする仕事 $W$ は「$P-V$ グラフの面積」であり、内部エネルギー変化 $\\Delta U$ は「温度変化 $\\Delta T$ だけで決まる」。この2つが分かれば、第一法則 $Q = \\Delta U + W$ から熱量 $Q$ が必ず求まる！',
+        formulas: [
+          { tex: 'Q_{\\text{in}} = \\Delta U + W_{\\text{out}}', name: '熱力学第一法則（正負の符号ルール）', deriv: 'エネルギー保存則そのもの。入ってきた熱 $Q$ が、内部エネルギーの増加 $\\Delta U$ と外部への仕事 $W$ に使われる。' },
+          { tex: 'C_p - C_v = R', name: 'マイヤーの関係式', deriv: '定圧変化で $Q = n C_p \\Delta T = \\Delta U + P\\Delta V = n C_v \\Delta T + n R \\Delta T$ より導出。' },
+          { tex: 'e = \\frac{W_{\\text{正味}}}{Q_{\\text{吸収}}}', name: '熱機関の熱効率', deriv: '1サイクルで正味にした仕事（ループの面積）を、吸収した熱量だけの和で割る！' }
+        ],
+        blindSpot: '熱効率の分母 $Q_{\\text{吸収}}$ に「放出した熱（負の $Q$）」を入れてはいけない！1サイクルで「外からもらった熱（$Q > 0$ の過程だけ）」を足すのが鉄則。',
+        threeSteps: [
+          '状態変化ごとに「定積($W=0$)」「定圧($W=P\\Delta V$)」「等温($\\Delta U=0$)」「断熱($Q=0$)」のどれかを見抜く。',
+          '各過程について $(Q, \\Delta U, W)$ の表を作り、ゼロになる項から埋める。',
+          'サイクル問題では $P-V$ グラフを描き、閉じた面積 $=$ 正味の仕事 $W_{\\text{正味}}$ をチェックする。'
+        ],
+        problems: [
+          {
+            id: 'p7_1', type: 'numeric', level: '標準', title: '単原子分子の定圧膨張と熱量',
+            question: '単原子分子理想気体 $1.0\\text{ mol}$ を定圧のもとで膨張させ、温度を $20\\text{ K}$ 上昇させた。この間に気体に与えた熱量 $Q$ は気体定数 $R$ の何倍か？（数値のみ回答、例：$30$）',
+            answer: 50, tolerance: 0.1, unit: 'R',
+            hints: [
+              '定圧変化なので $W = P\\Delta V = nR\\Delta T$。',
+              '単原子分子なので $\\Delta U = \\frac{3}{2}nR\\Delta T$。',
+              '熱力学第一法則 $Q = \\Delta U + W = \\frac{5}{2}nR\\Delta T$ に $n=1.0, \\Delta T=20$ を代入しよう。'
+            ],
+            solution: '定圧モル比熱は単原子分子で $C_p = \\frac{5}{2}R$。よって $Q = n C_p \\Delta T = 1.0 \\times \\frac{5}{2}R \\times 20 = 50R$ となります。'
+          }
+        
+          ,{
+            id: 'p7_2', type: 'guided', level: '標準', title: 'P-Vグラフの長方形サイクルと熱効率',
+            question: '単原子分子理想気体に対し、$P-V$ 図上で $(P_0, V_0) \\to (2P_0, V_0) \\to (2P_0, 3V_0) \\to (P_0, 3V_0) \\to (P_0, V_0)$ の時計回り長方形サイクルを行った。この熱機関の熱効率 $e$ を求めよ。',
+            steps: [
+              {
+                prompt: '【Step 1】この1サイクルで気体が外部にした「正味の仕事 $W_{\\text{正味}}$」はいくらか？',
+                options: [
+                  '$2 P_0 V_0$',
+                  '$4 P_0 V_0$',
+                  '$P_0 V_0$'
+                ],
+                correct: 0,
+                feedback: '正解！$P-V$ 図の閉じた長方形の面積は $(2P_0 - P_0) \\times (3V_0 - V_0) = 2 P_0 V_0$ です。'
+              },
+              {
+                prompt: '【Step 2】4過程のうち「熱を吸収する（$Q > 0$）」のは最初の2過程（定積加熱・定圧膨張）である。吸収した熱量の和 $Q_{\\text{吸収}}$ はいくらか？',
+                options: [
+                  '$\\frac{23}{2} P_0 V_0$',
+                  '$\\frac{15}{2} P_0 V_0$',
+                  '$8 P_0 V_0$'
+                ],
+                correct: 0,
+                feedback: '完璧！①定積加熱：$Q_1 = \\frac{3}{2}V_0(2P_0 - P_0) = \\frac{3}{2}P_0 V_0$。②定圧膨張：$Q_2 = \\frac{5}{2}(2P_0)(3V_0 - V_0) = 10 P_0 V_0$。合計 $Q_{\\text{吸収}} = \\frac{23}{2}P_0 V_0$！よって熱効率 $e = \\frac{2}{23/2} = \\frac{4}{23}$ です。'
+              }
+            ],
+            hints: [
+              '正味の仕事＝$P-V$ 図のループが囲む面積。',
+              '単原子分子の定積変化は $Q = \\Delta U = \\frac{3}{2}V\\Delta P$、定圧変化は $Q = \\frac{5}{2}P\\Delta V$ を使うと一瞬で計算できる！'
+            ],
+            solution: '$W_{\\text{正味}} = 2P_0 V_0$、$Q_{\\text{吸収}} = \\frac{3}{2}P_0 V_0 + 10 P_0 V_0 = \\frac{23}{2}P_0 V_0$ より、$e = \\frac{W_{\\text{正味}}}{Q_{\\text{吸収}}} = \\frac{4}{23} \\approx 0.174$。'
+          }
+          ,{
+            id: 'p7_3', type: 'choice', level: '難関', title: '断熱自由膨張（真空への膨張）の理解',
+            question: '断熱された容器の片側に理想気体、もう片側を真空にして仕切り板で分けてある。仕切り板を取り去ると気体は真空側へ一気に膨張した（断熱自由膨張）。この変化について正しいものはどれか？',
+            options: [
+              '断熱膨張なので温度 $T$ は必ず下がる。',
+              '外部と熱のやりとりがなく（$Q=0$）、真空を押す仕事もゼロ（$W=0$）なので、内部エネルギーも温度 $T$ も変化しない。',
+              '体積が増えたので外部に正の仕事 $W = P\\Delta V > 0$ をした。',
+              '温度は変わらないが、内部エネルギーは増加する。'
+            ],
+            correct: 1,
+            optionFeedback: [
+              'ピストンを押す通常の断熱膨張では温度が下がりますが、相手が「真空」なので押し返す力がゼロです！',
+              '大正解！$Q=0$ かつ相手が真空で $W=0$。よって第一法則 $\\Delta U = Q - W = 0$ となり、理想気体の温度 $T$ も変化しません！',
+              '真空を相手に膨張するとき、押し退ける相手がいないので仕事 $W=0$ です。',
+              '理想気体の内部エネルギーは温度 $T$ だけで決まるので、$T$ 不変なら $\\Delta U = 0$ です。'
+            ],
+            hints: [
+              '断熱なので $Q=0$。では気体が「誰かを押して仕事 $W$」をしただろうか？相手は真空だぞ！'
+            ],
+            solution: '断熱容器なので $Q=0$、真空への膨張なので外部にする仕事 $W=0$。熱力学第一法則より $\\Delta U = 0$ となり、絶対温度 $T$ は変化しません。'
+          }
+        ]
+      },
+
+      // ---------------- WAVES ----------------
+      {
+        id: 'u8', field: 'waves', number: '08', title: '波の基本性質と定常波・反射', level: '基礎〜標準',
+        summary: '$y-x$ グラフと $y-t$ グラフの変換、位相の進み遅れ、自由端・固定端反射を視覚的に理解する。',
+        corePrinciple: '波は「媒質がその場で単振動している姿が隣へ伝わっていく現象」。$y-x$ グラフを「ほんの少し進行方向へずらす」と、各点の次の瞬間の動き（速度の向き）が一瞬で分かる！',
+        formulas: [
+          { tex: 'v = f\\lambda = \\frac{\\lambda}{T}', name: '波の基本式', deriv: '1周期 $T$ の間に1波長 $\\lambda$ だけ進むことから、速さ＝距離÷時間で導出。' },
+          { tex: 'y(x, t) = A\\sin 2\\pi\\left(\\frac{t}{T} - \\frac{x}{\\lambda}\\right)', name: '正弦波の式（$+x$ 向き進行）', deriv: '原点 $x=0$ の振動 $A\\sin(2\\pi t/T)$ が、時間 $x/v$ だけ遅れて点 $x$ に届くことから導出。' }
+        ],
+        blindSpot: '固定端反射では「変位が上下逆転する（位相が $\\pi$ ずれる）」だけでなく、反射波を「進行方向も逆」にして描くこと！',
+        threeSteps: [
+          'グラフの横軸が「位置 $x$（写真）」か「時間 $t$（ビデオ）」かを真っ先に確認する。',
+          '少し後の時刻の波形を点線で描き込み、媒質の振動方向を矢印で書く。',
+          '合成波は「重ね合わせの原理」より各点の変位を単純に足し算する。'
+        ],
+        problems: [
+          {
+            id: 'p8_1', type: 'choice', level: '基礎', title: '正弦波の進行方向と媒質の速度',
+            question: 'x軸の正の向きに速さ $v$ で進む正弦波の、ある時刻 $t=0$ における $y-x$ グラフが $y = A\\sin(\\frac{2\\pi}{\\lambda}x)$ で表されている。この瞬間、原点 $x=0$ の媒質はどちら向きに動いているか？',
+            options: ['y軸の負の向き（下向き）', 'y軸の正の向き（上向き）', '速さ0で静止している', 'x軸の正の向き'],
+            correct: 0,
+            optionFeedback: [
+              '大正解！波を少しだけ右（$+x$ 向き）にずらして描いてみると、$x=0$ の位置は山ではなく「下側（$y<0$）」に下がります。よって下向きに動いています！',
+              '逆です！もし波が「負の向き」に進んでいるなら上向きになりますが、今は正の向き（右向き）に進んでいます。',
+              '変位 $y=0$ の位置は単振動の中心なので、速さは「最大」です（静止するのは山と谷）。',
+              '横波なので、媒質自体は $y$ 軸方向にしか振動しません！'
+            ],
+            hints: [
+              '$y = A\\sin(\\frac{2\\pi}{\\lambda}x)$ のグラフを描いてみよう。$x=0$ で $y=0$、$x=\\lambda/4$ で山、$x=-\\lambda/4$ で谷。',
+              '波が右（$+x$ 向き）に少し進むと、左側にあった「谷」が $x=0$ に近づいてくる。'
+            ],
+            solution: '波形を進行方向（右）に微小距離だけ平行移動させると、$x=0$ での変位は負になります。したがって $x=0$ の媒質は $y$ 軸の負の向きに最大の速さで動いています。'
+          }
+        
+          ,{
+            id: 'p8_2', type: 'numeric', level: '標準', title: '定常波の節の間隔と波の速さ',
+            question: '振動数 $f = 50\\text{ Hz}$ の同じ正弦波が互いに逆向きに進んで重なり合い、定常波ができた。隣り合う「節と節」の間の距離を測定したところ $0.30\\text{ m}$ であった。元の進行波の速さ $v$ は何 $\\text{m/s}$ か？',
+            answer: 30, tolerance: 0.1, unit: 'm/s',
+            hints: [
+              '定常波において、隣り合う「節と節」（または腹と腹）の距離は $\\frac{\\lambda}{2}$（半波長）！',
+              '$\\frac{\\lambda}{2} = 0.30\\text{ m}$ より波長 $\\lambda = 0.60\\text{ m}$。',
+              '$v = f\\lambda$ に代入しよう。'
+            ],
+            solution: '隣り合う節の間隔は $\\frac{\\lambda}{2} = 0.30\\text{ m} \\Rightarrow \\lambda = 0.60\\text{ m}$。よって $v = f\\lambda = 50 \\times 0.60 = 30\\text{ m/s}$。'
+          }
+          ,{
+            id: 'p8_3', type: 'symbolic', level: '難関', title: '正弦波の式の符号と進行方向（極限チェック）',
+            question: '原点 $x=0$ で $y = A\\sin(\\frac{2\\pi t}{T})$ と単振動する波源から、速さ $v = \\lambda / T$ で <strong>$x$ 軸の負の向き</strong>に伝わる正弦波の式 $y(x, t)$ はどれか？',
+            options: [
+              '$y = A\\sin 2\\pi\\left(\\frac{t}{T} - \\frac{x}{\\lambda}\\right)$',
+              '$y = A\\sin 2\\pi\\left(\\frac{t}{T} + \\frac{x}{\\lambda}\\right)$',
+              '$y = A\\cos 2\\pi\\left(\\frac{t}{T} - \\frac{x}{\\lambda}\\right)$',
+              '$y = A\\sin 2\\pi\\left(\\frac{t}{\\lambda} + \\frac{x}{T}\\right)$'
+            ],
+            correct: 1,
+            dimensionCheck: '位相（$\\sin$ の中身）は無次元でなければならない。Dは $t/\\lambda$ で次元 $[\\text{s/m}]$ となり即除外！',
+            limitCheck: '点 $x$（ただし $x < 0$）には原点より時間 $|x|/v = -x/v$ だけ<strong>遅れて</strong>波が着く。よって時刻 $t$ を $t - (-x/v) = t + x/v$ に置き換えた B が $-x$ 向き進行波！',
+            hints: [
+              '$x < 0$ の点に波が伝わるには時間 $|x|/v = -x/v$ かかる。',
+              'つまり $t \\to t - \\frac{|x|}{v} = t + \\frac{x}{v}$ と置き換える！'
+            ],
+            solution: '$+x$ 向きは $\\frac{t}{T} - \\frac{x}{\\lambda}$、$-x$ 向きは $\\frac{t}{T} + \\frac{x}{\\lambda}$ となります。'
+          }
+        ]
+      },
+      {
+        id: 'u9', field: 'waves', number: '09', title: '音波・弦と気柱の共鳴・ドップラー効果', level: '標準〜難関',
+        summary: 'うなり、気柱の共鳴（開口端補正）、そしてドップラー効果の万能公式の導出。',
+        corePrinciple: 'ドップラー効果の式は丸暗記すると符号ミスをする！基本解法では「1秒間に出された波の数 $f_0$ が、長さ $(V - v_s)$ に押し込められ、それを速度 $(V - v_o)$ で受け取る」という物理イメージで毎回5秒で導出する。',
+        formulas: [
+          { tex: 'f = \\frac{V - v_o}{V - v_s} f_0', name: 'ドップラー効果の公式', deriv: '「音源から観測者へ向かう向き」を常に正と定めると、符号が自動的に統一される。' },
+          { tex: 'f_{\\text{うなり}} = |f_1 - f_2|', name: 'うなりの振動数', deriv: '1秒間に位相差が $2\\pi |f_1 - f_2|$ だけ変化することから導出。' }
+        ],
+        blindSpot: '「風が吹いている」ときのドップラー効果は、音速 $V$ を「$V + w$（風向きが音と同じならプラス）」に置き換えるだけ！観測者や音源の速度をいじらない。',
+        threeSteps: [
+          '気柱の問題では「開口端＝腹」「閉口端＝節」の定常波の絵を描き、端から何波長分かを数える。',
+          'ドップラー効果では「音源 $S \\to$ 観測者 $O$」の矢印を正の向きと決める。',
+          '風が吹いていたら音速 $V$ を対地音速 $V+w$ に書き換えてから公式に代入する。'
+        ],
+        problems: [
+          {
+            id: 'p9_1', type: 'numeric', level: '標準', title: 'ドップラー効果の基本と符号ルール',
+            question: '音速 $V = 340\\text{ m/s}$ の静止した空気中を、振動数 $f_0 = 660\\text{ Hz}$ のサイレンを鳴らしながら救急車が速さ $v_s = 10\\text{ m/s}$ で、速さ $v_o = 15\\text{ m/s}$ で逃げていく観測者を追いかけている。観測者が聞く音の振動数 $f$ は何 $\\text{Hz}$ か？',
+            answer: 650, tolerance: 0.5, unit: 'Hz',
+            hints: [
+              '「音源（救急車）$\\to$ 観測者」の向きを正とする。',
+              '救急車も観測者もこの向きに動いているので、$v_s = +10$、$v_o = +15$。',
+              '$f = \\frac{340 - 15}{340 - 10} \\times 660 = \\frac{325}{330} \\times 660$ を計算しよう！'
+            ],
+            solution: '音源 $\\to$ 観測者を正とすると $v_s = +10\\text{ m/s},\\ v_o = +15\\text{ m/s}$。よって $f = \\frac{340 - 15}{340 - 10} \\times 660 = \\frac{325}{330} \\times 660 = 650\\text{ Hz}$。'
+          }
+        
+          ,{
+            id: 'p9_2', type: 'guided', level: '標準', title: '閉管の気柱共鳴と開口端補正',
+            question: 'ある振動数の音叉を鳴らして閉管（水面の位置を変えられる管）の上端にかざしたところ、管口からの長さ $l_1 = 15.0\\text{ cm}$ と $l_2 = 49.0\\text{ cm}$ で続けて共鳴した（基本振動と3倍振動）。音の波長 $\\lambda$ と開口端補正 $\\Delta l$ を求めよ。',
+            steps: [
+              {
+                prompt: '【Step 1】基本振動（1回目）と3倍振動（2回目）の管長の差 $l_2 - l_1$ は何波長分に相当するか？',
+                options: [
+                  '$\\frac{\\lambda}{2}$（半波長）より $\\lambda = 68.0\\text{ cm}$',
+                  '$\\frac{\\lambda}{4}$（1/4波長）より $\\lambda = 136\\text{ cm}$',
+                  '$\\lambda$（1波長）より $\\lambda = 34.0\\text{ cm}$'
+                ],
+                correct: 0,
+                feedback: '正解！閉管の共鳴は「節と節」の間隔 $\\frac{\\lambda}{2}$ ごとに現れます。$l_2 - l_1 = 49.0 - 15.0 = 34.0\\text{ cm} = \\frac{\\lambda}{2}$ より $\\lambda = 68.0\\text{ cm}$ です！'
+              },
+              {
+                prompt: '【Step 2】基本振動の腹は管口より $\\Delta l$ だけ外に出ているため、$l_1 + \\Delta l = \\frac{\\lambda}{4}$ が成り立つ。開口端補正 $\\Delta l$ は何 $\\text{cm}$ か？',
+                options: [
+                  '$2.0\\text{ cm}$',
+                  '$1.0\\text{ cm}$',
+                  '$4.0\\text{ cm}$'
+                ],
+                correct: 0,
+                feedback: '完璧！$\\frac{\\lambda}{4} = \\frac{68.0}{4} = 17.0\\text{ cm}$ なので、$\\Delta l = 17.0 - 15.0 = 2.0\\text{ cm}$ です！'
+              }
+            ],
+            hints: [
+              '開口端補正 $\\Delta l$ は引き算 $l_2 - l_1$ で消えるので、まず波長 $\\lambda$ を確定させよう。',
+              '基本振動では $l_1 + \\Delta l = \\lambda / 4$。'
+            ],
+            solution: '$l_2 - l_1 = \\frac{\\lambda}{2} = 34.0\\text{ cm} \\Rightarrow \\lambda = 68.0\\text{ cm}$。また $l_1 + \\Delta l = \\frac{\\lambda}{4} = 17.0\\text{ cm} \\Rightarrow \\Delta l = 2.0\\text{ cm}$。'
+          }
+          ,{
+            id: 'p9_3', type: 'numeric', level: '難関', title: 'ドップラー効果と動く反射板',
+            question: '静止しているスピーカーから振動数 $f_0 = 640\\text{ Hz}$ の音が出ている（音速 $V = 340\\text{ m/s}$）。この音波に向かって、大きな反射板が速さ $u = 20\\text{ m/s}$ で近づいてくる。スピーカーの位置にいる静止した観測者が聞く「反射板からの反射音」の振動数は何 $\\text{Hz}$ か？',
+            answer: 720, tolerance: 0.5, unit: 'Hz',
+            hints: [
+              '反射板問題は「①反射板が観測者として受け取る振動数 $f_1$」と「②反射板が音源となって $f_1$ を送り出す振動数 $f_2$」の2段階に分ける！',
+              '①近づく観測者：$f_1 = \\frac{340 + 20}{340} f_0$。 ②近づく音源：$f_2 = \\frac{340}{340 - 20} f_1$。',
+              '掛け合わせると $340$ が約分されて $f_2 = \\frac{360}{320} \\times 640$ になる！'
+            ],
+            solution: '2段階ドップラー効果より $f_2 = \\frac{V}{V-u} \\cdot \\frac{V+u}{V} f_0 = \\frac{V+u}{V-u} f_0 = \\frac{360}{320} \\times 640 = 720\\text{ Hz}$。'
+          }
+        ]
+      },
+      {
+        id: 'u10', field: 'waves', number: '10', title: '光波の性質・レンズと光の干渉', level: '標準〜難関',
+        summary: '屈折・全反射・レンズの写像公式、そしてヤング・回折格子・薄膜干渉の完全整理。',
+        corePrinciple: '光の干渉問題はすべて「2つの光の光路長（屈折率 $n \\times$ 距離 $L$）の差」を計算し、「強め合う条件＝$m\\lambda$（ただし固定端反射1回につき半波長 $\\lambda/2$ ずれる）」に当てはめるだけ！',
+        formulas: [
+          { tex: '\\frac{1}{a} + \\frac{1}{b} = \\frac{1}{f}', name: 'レンズの写像公式', deriv: '光軸上の光線の三角形の相似から導出。虚像のときは $b < 0$、凹レンズのときは $f < 0$。' },
+          { tex: '\\Delta L = d\\sin\\theta \\approx d\\frac{x}{L} = m\\lambda', name: 'ヤングの実験・回折格子の明線条件', deriv: 'スリット間隔 $d$ がスクリーン距離 $L$ より十分小さいときの幾何近似より導出。' }
+        ],
+        blindSpot: '薄膜干渉やニュートンリングで「反射による位相のずれ（$\\pi$ ずれ）」を忘れがち！屈折率が「小 $\\to$ 大」の境界で反射するときだけ位相が $\\pi$ ずれ（半波長分）、強め合いと弱め合いの条件がひっくり返る。',
+        threeSteps: [
+          '2つの光線が進む経路を描き、どこからどこまでが「光路長（$n \\times$ 距離）の差」か特定する。',
+          'それぞれの反射面で「小 $\\to$ 大」の反射が合計何回起きたか数える（奇数回なら条件反転）。',
+          '光路差 $= m\\lambda$（または $(m+1/2)\\lambda$）を立てて解く。'
+        ],
+        problems: [
+          {
+            id: 'p10_1', type: 'choice', level: '標準', title: '薄膜干渉の反射位相と強め合い',
+            question: '空気中（屈折率 $1.0$）に置かれたシャボン玉の薄い膜（屈折率 $n=1.3$、厚さ $d$）に、波長 $\\lambda$ の単色光をほぼ垂直に当てて反射光を観測した。反射光が最も強く見える（強め合う）ための最小の膜厚 $d$ はいくらか？',
+            options: [
+              '$d = \\frac{\\lambda}{2n}$',
+              '$d = \\frac{\\lambda}{4n}$',
+              '$d = \\frac{\\lambda}{4}$',
+              '$d = \\frac{\\lambda}{2}$'
+            ],
+            correct: 1,
+            optionFeedback: [
+              '位相のずれを考慮しない場合の答えです。表面と裏面での屈折率の大小関係を確認しよう。',
+              '完璧！表面（空気 $1.0 \\to$ 膜 $1.3$）では位相が $\\pi$ ずれますが、裏面（膜 $1.3 \\to$ 空気 $1.0$）ではずれません。よって1回だけ位相が反転するため、強め合う条件は光路差 $2nd = (m + \\frac{1}{2})\\lambda$。最小は $m=0$ で $d = \\frac{\\lambda}{4n}$ です！',
+              '膜の中の光路長には屈折率 $n$ を掛ける必要があります（光路長 $= n \\times$ 距離）。',
+              '膜内の屈折率 $n$ と反射による位相のずれの両方が抜けています。'
+            ],
+            hints: [
+              '光路差は膜を往復するので $2nd$（屈折率 $n$ を忘れずに！）。',
+              '表面は「小 $\\to$ 大」なので位相が $\\pi$ ずれる。裏面は「大 $\\to$ 小」なのでずれない。',
+              '位相のずれが奇数回（1回）なので、強め合い条件が $2nd = (m + \\frac{1}{2})\\lambda$ に反転する。'
+            ],
+            solution: '光路差は $2nd$。表面のみで位相が $\\pi$ ずれるため、強め合う条件は $2nd = (m + \\frac{1}{2})\\lambda$ ($m=0,1,2\\dots$)。最小の厚さ（$m=0$）は $d = \\frac{\\lambda}{4n}$ となる。'
+          }
+        
+          ,{
+            id: 'p10_2', type: 'numeric', level: '標準', title: '凸レンズの写像公式（実像の位置）',
+            question: '焦点距離 $f = 15\\text{ cm}$ の凸レンズの前方 $a = 30\\text{ cm}$ の位置に物体を置いた。レンズの後方何 $\\text{cm}$ の位置に倒立実像ができるか？',
+            answer: 30, tolerance: 0.1, unit: 'cm',
+            hints: [
+              'レンズの写像公式 $\\frac{1}{a} + \\frac{1}{b} = \\frac{1}{f}$ に $a=30, f=15$ を代入しよう。',
+              '$\\frac{1}{30} + \\frac{1}{b} = \\frac{1}{15} \\Rightarrow \\frac{1}{b} = \\frac{1}{30}$。'
+            ],
+            solution: '$a = 2f$ の位置に物体を置くと、像も $b = 2f = 30\\text{ cm}$ の位置に同じ大きさ（倍率1倍）でできます。'
+          }
+          ,{
+            id: 'p10_3', type: 'symbolic', level: '難関', title: 'ニュートンリングの明環半径（次元・極限検算）',
+            question: '曲率半径 $R$ の平凸レンズを平面ガラスの上に置き、上から波長 $\\lambda$ の光を当てて反射光でニュートンリングを観測した。中心から数えて $m$ 番目（$m=0, 1, 2\\dots$）の明環の半径 $r_m$ として正しい式はどれか？',
+            options: [
+              '$r_m = \\sqrt{\\left(m + \\frac{1}{2}\\right) R \\lambda}$',
+              '$r_m = \\left(m + \\frac{1}{2}\\right) R \\lambda$',
+              '$r_m = \\sqrt{\\frac{(m + 1/2) R}{\\lambda}}$',
+              '$r_m = \\sqrt{m R \\lambda}$'
+            ],
+            correct: 0,
+            dimensionCheck: '半径 $r_m$ の次元は $[\\text{m}]$。$\\sqrt{R \\lambda}$ は $\\sqrt{\\text{m} \\cdot \\text{m}} = [\\text{m}]$ で一致！Bは $[\\text{m}^2]$、Cは無次元となり即除外できる。',
+            limitCheck: '中心（$r=0$）ではガラスと空気層の接点で位相が1回反転し「暗点」になるため、$m=0$ の明環は $r_0 > 0$ でなければならない。Dは $m=0$ で $r_0=0$ になり不適！',
+            hints: [
+              '空気層の厚さ $d \\approx \\frac{r^2}{2R}$ と光路差 $2d = (m+1/2)\\lambda$ から導く。',
+              'まず $R$ と $\\lambda$ の積の平方根 $[\\text{m}]$ になっているか次元チェックしよう。'
+            ],
+            solution: '空気層の厚さ $d \\approx \\frac{r^2}{2R}$。下面（ガラス表面）のみで位相が $\\pi$ ずれるため、明環条件 $2d = (m+\\frac{1}{2})\\lambda \\Rightarrow r_m = \\sqrt{(m+\\frac{1}{2})R\\lambda}$。'
+          }
+        ]
+      },
+
+      // ---------------- ELECTROMAGNETISM ----------------
+      {
+        id: 'u11', field: 'em', number: '11', title: '電場・電位とコンデンサー回路', level: '基礎〜難関',
+        summary: '電気力線と等電位面のイメージ化、そしてコンデンサーの電気量保存・極板間引力の完全攻略。',
+        corePrinciple: 'コンデンサー回路を解く極意はたった2つ。「① 孤立部分の電気量の総和は保存する」「② 電池につながれた回路では電位の和（キルヒホッフ第2法則）が成り立つ」。',
+        formulas: [
+          { tex: 'E = k\\frac{|Q|}{r^2},\\quad V = k\\frac{Q}{r}', name: '点電荷の作る電場と電位', deriv: '電場は「+1C が受ける力（ベクトル）」、電位は「+1C の位置エネルギー（スカラー）」。' },
+          { tex: 'Q = CV,\\quad C = \\varepsilon\\frac{S}{d},\\quad U = \\frac{1}{2}CV^2', name: 'コンデンサーの基本3式', deriv: 'ガウスの法則 $E = Q/(\\varepsilon S)$ と一様な電場 $V = Ed$ から $C = \\varepsilon S/d$ を導出。' }
+        ],
+        blindSpot: '極板間に誘電体を差し込んだとき、「電池がつながったまま（$V$ 一定）」か「電池を外したあと（$Q$ 一定）」かで、静電エネルギーの変化が増えるか減るかが真逆になる！',
+        threeSteps: [
+          'スイッチの開閉を確認し、回路内の「電気的に孤立した島」を丸で囲む。',
+          '孤立した島の「切り替え前の電荷和＝切り替え後の電荷和」を立てる。',
+          '未知の電位を $V$ や $x$ とおき、$Q=CV$ とキルヒホッフ第2法則で解く。'
+        ],
+        problems: [
+          {
+            id: 'p11_1', type: 'numeric', level: '標準', title: 'コンデンサーのつなぎ替えと孤立部分の電荷保存',
+            question: '電気容量 $C_1 = 2.0\\ \\mu\\text{F}$ のコンデンサーを $V_0 = 60\\text{ V}$ で充電して電池から切り離し、まだ充電されていない電気容量 $C_2 = 4.0\\ \\mu\\text{F}$ のコンデンサーと並列に接続した。十分に時間が経ったあとの共通の電圧 $V$ は何 $\\text{V}$ か？',
+            answer: 20, tolerance: 0.1, unit: 'V',
+            hints: [
+              '最初 $C_1$ に蓄えられていた電気量は $Q_0 = C_1 V_0 = 2.0 \\times 60 = 120\\ \\mu\\text{C}$。',
+              'つなぎ替えたあとも、上側極板どうしがつながった島は孤立しているので、電気量の総和 $120\\ \\mu\\text{C}$ は保存する。',
+              '$C_1 V + C_2 V = Q_0$ より $(2.0 + 4.0)V = 120$。'
+            ],
+            solution: '電気量保存則より $C_1 V_0 = (C_1 + C_2)V$。したがって $V = \\frac{2.0 \\times 60}{2.0 + 4.0} = 20\\text{ V}$。（このとき静電エネルギーは一部ジュール熱として失われる点も重要！）'
+          }
+        
+          ,{
+            id: 'p11_2', type: 'symbolic', level: '標準', title: 'コンデンサーの極板間引力（次元・1/2の理由）',
+            question: '面積 $S$、真空の誘電率 $\\varepsilon_0$ の平行板コンデンサーに電気量 $+Q$ と $-Q$ が蓄えられているとき、極板どうしが引き合う静電気力（極板間引力）の大きさ $F$ はどれか？',
+            options: [
+              '$F = \\frac{Q^2}{2 \\varepsilon_0 S}$',
+              '$F = \\frac{Q^2}{\\varepsilon_0 S}$',
+              '$F = \\frac{Q}{2 \\varepsilon_0 S}$',
+              '$F = \\frac{Q^2 d}{2 \\varepsilon_0 S}$'
+            ],
+            correct: 0,
+            dimensionCheck: '力 $F = \\frac{\\text{エネルギー } U}{\\text{距離 } d}$。$U = \\frac{Q^2}{2C} = \\frac{Q^2 d}{2\\varepsilon_0 S}$ を $d$ で割ったのが力なので、$d$ が消えた A・B が力の次元！Dはエネルギーの次元 $[\\text{J}]$。',
+            limitCheck: '極板間の全電場 $E = \\frac{Q}{\\varepsilon_0 S}$ のうち、半分は「自分自身（$+Q$）」が作った電場、残りの半分 $\\frac{E}{2}$ だけが「相手（$-Q$）」が作った電場なので、$F = Q \\cdot \\frac{E}{2}$ となり必ず $\\frac{1}{2}$ が付く！',
+            hints: [
+              '「自分自身が作る電場からは力を受けない」という電磁気学の鉄則を思い出そう。',
+              'あるいは静電エネルギー $U(d) = \\frac{Q^2 d}{2\\varepsilon_0 S}$ を極板間隔 $d$ で微分しても同じ式が出る！'
+            ],
+            solution: '片方の極板が作る一様な電場 $E_1 = \\frac{Q}{2\\varepsilon_0 S}$ の中に他方の電荷 $Q$ があるため、$F = Q E_1 = \\frac{Q^2}{2\\varepsilon_0 S}$ となります。'
+          }
+          ,{
+            id: 'p11_3', type: 'guided', level: '難関', title: '誘電体を半分挿入したコンデンサー',
+            question: '電気容量 $C_0$ の平行板コンデンサーの極板間の「右半分（面積 $S/2$）」に、比誘電率 $\\varepsilon_r = 3$ の誘電体を隙間なく差し込んだ。新しい合成電気容量 $C$ を求めよ。',
+            steps: [
+              {
+                prompt: '【Step 1】極板の面積を左右半分に分けて誘電体を入れた場合、これは「並列接続」と「直列接続」のどちらとみなせるか？',
+                options: [
+                  '上下の極板は共通電位なので「並列接続」とみなせる',
+                  '電場が2つに分かれるので「直列接続」とみなせる'
+                ],
+                correct: 0,
+                feedback: '大正解！同じ金属極板どうしがつながっているので電位差 $V$ が共通＝「並列接続」です（もし極板に平行に半分だけ厚さを埋めたなら「直列」になります）。'
+              },
+              {
+                prompt: '【Step 2】左半分（空気）の容量 $C_L = \\frac{1}{2}C_0$、右半分（比誘電率 $3$）の容量 $C_R = 3 \\times \\frac{1}{2}C_0$ となる。並列合成容量 $C$ は $C_0$ の何倍か？',
+                options: [
+                  '$2.0 C_0$',
+                  '$1.5 C_0$',
+                  '$4.0 C_0$'
+                ],
+                correct: 0,
+                feedback: '完璧！$C = C_L + C_R = 0.5 C_0 + 1.5 C_0 = 2.0 C_0$ となります！'
+              }
+            ],
+            hints: [
+              '面積を分割したときは電圧 $V$ が共通なので並列和 $C = C_1 + C_2$。',
+              '誘電体を入れた部分は容量が $\\varepsilon_r = 3$ 倍になる。'
+            ],
+            solution: '並列接続として $C = \\frac{1}{2}C_0 + 3 \\cdot \\frac{1}{2}C_0 = 2.0 C_0$。'
+          }
+        ]
+      },
+      {
+        id: 'u12', field: 'em', number: '12', title: '直流回路とキルヒホッフの法則・非線形抵抗', level: '基礎〜難関',
+        summary: '電位の高低を色分けして見抜く回路解析と、電球の特性曲線（非線形抵抗）の解法。',
+        corePrinciple: '複雑な直流回路は「回路の1点をアース（0 V）と決め、各点の電位を求めていく」だけで見通しが劇的に良くなる。非線形抵抗は「特性曲線」と「回路方程式の直線」の交点を読む！',
+        formulas: [
+          { tex: '\\sum I_{\\text{in}} = \\sum I_{\\text{out}},\\quad \\sum E = \\sum RI', name: 'キルヒホッフの第1・第2法則', deriv: '第1法則は電荷保存則、第2法則は「閉回路を1周すると電位が元に戻る」という電位の一価性から導出。' },
+          { tex: 'P = IV = I^2 R = \\frac{V^2}{R}', name: '消費電力とジュール熱', deriv: '電位差 $V$ を電荷 $q=It$ が通過するときに失う位置エネルギー $qV$ を時間 $t$ で割って導出。' }
+        ],
+        blindSpot: '「豆電球（フィラメント）」や「ダイオード」にはオームの法則（$R$ 一定）が使えない！必ず回路から $I$ と $V$ の1次式を作り、グラフの交点として解くこと。',
+        threeSteps: [
+          '電池の負極など基準点を $0\\text{ V}$ と決める。',
+          '分岐点で未知の電流 $I_1, I_2$ を設定し、第1法則で文字を減らす。',
+          '独立な閉回路について第2法則を立て、コンデンサーがあれば定常状態で電流 $0$ とする。'
+        ],
+        problems: [
+          {
+            id: 'p12_1', type: 'choice', level: '標準', title: 'コンデンサーを含む直流回路の定常状態',
+            question: '起電力 $12\\text{ V}$（内部抵抗無視）の電池に、$4.0\\ \\Omega$ の抵抗と $2.0\\ \\Omega$ の抵抗が直列につながれている。さらに $2.0\\ \\Omega$ の抵抗と並列に $3.0\\ \\mu\\text{F}$ のコンデンサーが接続されている。十分に時間が経ったとき、コンデンサーに蓄えられる電気量は何 $\\mu\\text{C}$ か？',
+            options: ['12 μC', '24 μC', '36 μC', '18 μC'],
+            correct: 0,
+            optionFeedback: [
+              '正解！定常状態ではコンデンサー側に電流は流れないため、$4.0\\ \\Omega$ と $2.0\\ \\Omega$ の直列回路に $I = 12 / (4+2) = 2.0\\text{ A}$ が流れます。よって $2.0\\ \\Omega$ の電圧は $2.0 \\times 2.0 = 4.0\\text{ V}$。コンデンサーの電圧も $4.0\\text{ V}$ なので $Q = 3.0 \\times 4.0 = 12\\ \\mu\\text{C}$！',
+              'もし $4.0\\ \\Omega$ と並列なら $8.0\\text{ V} \\times 3.0 = 24\\ \\mu\\text{C}$ ですが、今は $2.0\\ \\Omega$ と並列です。',
+              '電池の電圧 $12\\text{ V}$ がそのままコンデンサーにかかると勘違いしています（$4.0\\ \\Omega$ で電圧降下が起きています）。',
+              '抵抗の直列合成 $4+2=6\\ \\Omega$ を再確認しましょう。'
+            ],
+            hints: [
+              '十分に時間が経つと、コンデンサーに流れ込む電流は $0$ になる（断線と同じ扱い）。',
+              'よって電流は $4.0\\ \\Omega$ と $2.0\\ \\Omega$ の直列回路だけを流れる。',
+              'コンデンサーにかかる電圧は、並列につながれた $2.0\\ \\Omega$ の抵抗の電圧降下と等しい！'
+            ],
+            solution: '定常状態では回路電流 $I = \\frac{12}{4.0+2.0} = 2.0\\text{ A}$。$2.0\\ \\Omega$ の両端の電位差は $V = 2.0 \\times 2.0 = 4.0\\text{ V}$ なので、$Q = CV = 3.0 \\times 4.0 = 12\\ \\mu\\text{C}$。'
+          }
+        
+          ,{
+            id: 'p12_2', type: 'numeric', level: '標準', title: 'ホイートストンブリッジの平衡条件',
+            question: 'ホイートストンブリッジ回路において、検流計に電流が流れなかったとき、左上 $R_1 = 6.0\\ \\Omega$、左下 $R_2 = 4.0\\ \\Omega$、右上 $R_3 = 9.0\\ \\Omega$ であった。右下の未知抵抗 $R_4$ は何 $\\Omega$ か？',
+            answer: 6.0, tolerance: 0.05, unit: 'Ω',
+            hints: [
+              '検流計に電流が流れない＝検流計の両端の電位が等しい（等電位）。',
+              'たすき掛けの積が等しくなる：$R_1 R_4 = R_2 R_3$。'
+            ],
+            solution: 'ブリッジの平衡条件 $R_1 R_4 = R_2 R_3$ より、$6.0 \\times R_4 = 4.0 \\times 9.0 = 36.0 \\Rightarrow R_4 = 6.0\\ \\Omega$。'
+          }
+          ,{
+            id: 'p12_3', type: 'choice', level: '難関', title: '非線形抵抗（豆電球）の解法ルール',
+            question: 'オームの法則に従わない豆電球（電流-電圧の特性曲線が与えられている）に、起電力 $E$、抵抗 $R$ を直列につないだ回路で、豆電球に流れる電流 $I$ と電圧 $V$ を求めたい。正しい解法はどれか？',
+            options: [
+              '特性曲線から適当な1点で抵抗値 $R_{\\text{球}} = V/I$ を計算し、直列合成抵抗 $R + R_{\\text{球}}$ で割る。',
+              '回路方程式 $V = E - R I$ の直線を特性曲線のグラフ上に描き込み、その交点を読む。',
+              '豆電球の電圧は常に $E/2$ になる。',
+              'オームの法則が使えないので計算では求まらない。'
+            ],
+            correct: 1,
+            optionFeedback: [
+              '豆電球の抵抗は温度（電流）によって変化するため、ある1点の抵抗値を使っても正解になりません。',
+              '大正解！特性曲線（電球側の条件）と回路方程式 $V = E - RI$（回路側の条件）の連立方程式をグラフの交点として解くのが王道です！',
+              '抵抗 $R$ と豆電球の抵抗が等しいとは限らないため誤りです。',
+              'グラフの交点として確実に求めることができます。'
+            ],
+            hints: [
+              '未知数が $I$ と $V$ の2つ。1本目の式はグラフ（特性曲線）、2本目の式はキルヒホッフ第2法則 $E = V + RI$ だ。'
+            ],
+            solution: 'キルヒホッフ第2法則より $I = -\\frac{1}{R}V + \\frac{E}{R}$ の直線を特性曲線に重ねて描き、交点の座標 $(V, I)$ を読み取ります。'
+          }
+        ]
+      },
+      {
+        id: 'u13', field: 'em', number: '13', title: '磁場・ローレンツ力と電磁誘導', level: '標準〜難関',
+        summary: '導体棒の運動、ローレンツ力による円運動、そしてファラデーの電磁誘導の法則を貫く統一視点。',
+        corePrinciple: '導体棒が磁場中を動くとき、「ファラデーの電磁誘導 $V = -\\frac{\\Delta \\Phi}{\\Delta t}$」で求めても、「自由電子が受けるローレンツ力 $qvB = qE$」から求めても、必ず同じ誘導起電力 $V = vBl$ になる！',
+        formulas: [
+          { tex: 'F = qvB\\sin\\theta,\\quad F = IBl\\sin\\theta', name: 'ローレンツ力とアンペール力', deriv: '電流 $I = enSv$ を多数の荷電粒子の移動とみなすことで、$F = IBl$ はローレンツ力の総和から導出できる。' },
+          { tex: 'V = -N\\frac{\\Delta \\Phi}{\\Delta t},\\quad V = vBl', name: 'ファラデーの電磁誘導の法則', deriv: '磁束 $\\Phi = BS$ の時間変化が起電力を生む（レンツの法則：変化を妨げる向き）。' }
+        ],
+        blindSpot: 'ローレンツ力の向きを決めるとき、電子など「負電荷（$q<0$）」の場合は、電流の向きが速度と「逆向き」になるので注意！フレミング左手の法則の中指を逆にするのを忘れないこと。',
+        threeSteps: [
+          '磁場・速度・電流の3次元的な向きを「紙面表向き $\\odot$ / 裏向き $\\otimes$」で明確に描く。',
+          '導体棒なら「起電力 $V=vBl$ の電池」に置き換えて回路方程式を立てる。',
+          '回路電流 $I$ によるアンペール力 $IBl$ を受けながら動くので、運動方程式 $ma = F_{\\text{外}} - IBl$ を立てる。'
+        ],
+        problems: [
+          {
+            id: 'p13_1', type: 'numeric', level: '標準', title: '磁場中を動く導体棒と終端速度',
+            question: '間隔 $l = 0.50\\text{ m}$ の平行レールが抵抗 $R = 2.0\\ \\Omega$ で結ばれ、紙面に垂直に磁束密度 $B = 2.0\\text{ T}$ の一様な磁場がかかっている。質量 $m = 0.10\\text{ kg}$ の導体棒を一定の力 $F = 1.0\\text{ N}$ で引き続けたとき、導体棒が最終的に達する一定の速さ（終端速度）$v$ は何 $\\text{m/s}$ か？',
+            answer: 2.0, tolerance: 0.05, unit: 'm/s',
+            hints: [
+              '速さ $v$ のとき、誘導起電力は $V = vBl$、誘導電流は $I = \\frac{vBl}{R}$。',
+              'この電流が磁場から受ける力（進行方向と逆向き）は $F_{\\text{磁}} = IBl = \\frac{B^2 l^2 v}{R}$。',
+              '終端速度では外力 $F$ と $F_{\\text{磁}}$ がつり合う！'
+            ],
+            solution: '力のつり合い $F = \\frac{B^2 l^2 v}{R}$ より、$1.0 = \\frac{2.0^2 \\times 0.50^2 \\times v}{2.0} = \\frac{4.0 \\times 0.25 \\times v}{2.0} = 0.50 v \\Rightarrow v = 2.0\\text{ m/s}$。'
+          }
+        
+          ,{
+            id: 'p13_2', type: 'diagram', level: '標準', title: '磁場中の負電荷（電子）が受けるローレンツ力',
+            question: '紙面の表から裏向き（$\\otimes$）の一様な磁場中に、<strong>電子（負電荷 $q < 0$）</strong>が右向き（$+x$ 向き）の速度 $v$ で飛び込んだ瞬間、電子が受けるローレンツ力の向きはどれか？（1つだけ選択せよ）',
+            scene: 'lorentz',
+            vectors: [
+              { id: 'up', label: '上向き（$+y$ 向き）', x1: 180, y1: 110, x2: 180, y2: 40, color: '#3b82f6' },
+              { id: 'down', label: '下向き（$-y$ 向き）', x1: 180, y1: 110, x2: 180, y2: 180, color: '#10b981' },
+              { id: 'right', label: '右向き（速度と同じ向き）', x1: 180, y1: 110, x2: 260, y2: 110, color: '#f59e0b' },
+              { id: 'left', label: '左向き（速度と逆向き）', x1: 180, y1: 110, x2: 100, y2: 110, color: '#ef4444' }
+            ],
+            correctIds: ['down'],
+            trapFeedback: {
+              up: 'もし「正電荷」なら上向きですが、今は「電子（負電荷）」です！電流の向きは速度と逆（左向き）になるため、フレミング左手の法則を当てはめると下向きになります！',
+              right: 'ローレンツ力は必ず速度と垂直に働きます。',
+              left: 'ローレンツ力は速度と平行には働きません。'
+            },
+            hints: [
+              '電子は負電荷なので、電流の向きは電子の進行方向（右）と逆の「左向き」！',
+              '左手：中指（電流＝左）、人差し指（磁場＝紙面裏向き）にすると、親指（力）はどちらを向く？'
+            ],
+            solution: '電子は右向きに進むので電流は左向き。磁場は紙面表→裏向きなので、フレミング左手の法則よりローレンツ力は「下向き（$-y$ 向き）」になります。'
+          }
+          ,{
+            id: 'p13_3', type: 'diagram', level: '難関', title: '磁場領域に進入するコイルの誘導電流（レンツの法則）',
+            question: '紙面の表から裏向き（$\\otimes$）の磁場領域に、正方形コイルが右向きに進入している最中である。このときコイルに流れる誘導電流の向きはどちらか？（1つ選択せよ）',
+            scene: 'induction',
+            vectors: [
+              { id: 'ccw', label: '反時計回り（裏→表向きの磁場を作る）', x1: 180, y1: 110, x2: 180, y2: 45, color: '#10b981' },
+              { id: 'cw', label: '時計回り（表→裏向きの磁場を作る）', x1: 180, y1: 110, x2: 180, y2: 175, color: '#ef4444' },
+              { id: 'zero', label: '誘導電流は流れない', x1: 180, y1: 110, x2: 250, y2: 110, color: '#64748b' }
+            ],
+            correctIds: ['ccw'],
+            trapFeedback: {
+              cw: '時計回りの電流は「表→裏向き（$\\otimes$）」の磁場を作ってしまい、磁束の増加をさらに助長してしまいます（レンツの法則に反する）！',
+              zero: 'コイル全体が完全に磁場の中に入りきった後は磁束変化0で流れませんが、今は「進入している最中」なので磁束が増えています！'
+            },
+            hints: [
+              '進入中はコイルを貫く「表→裏向き（$\\otimes$）」の磁束が増えていく。',
+              'レンツの法則：増えた $\\otimes$ を打ち消すため、コイルは「裏→表向き（$\\odot$）」の磁場を作ろうとする！'
+            ],
+            solution: '$\\otimes$ の磁束が増加するため、それを妨げる「裏→表向き（$\\odot$）」の磁場を作る向き、すなわち右ねじの法則より「反時計回り」に誘導電流が流れます。'
+          }
+        ]
+      },
+      {
+        id: 'u14', field: 'em', number: '14', title: '交流回路・共振と電磁波', level: '標準〜難関',
+        summary: 'コイルとコンデンサーの位相のずれ、実効値、RLC直列共振回路をベクトル図で制覇する。',
+        corePrinciple: '交流回路は「電流 $I$ を基準に、抵抗の電圧は同位相、コイルの電圧は $\\frac{\\pi}{2}$ 進み、コンデンサーの電圧は $\\frac{\\pi}{2}$ 遅れる」という3本のベクトルをピタゴラスの定理で合成するだけで解ける！',
+        formulas: [
+          { tex: 'X_L = \\omega L,\\quad X_C = \\frac{1}{\\omega C}', name: 'リアクタンス（交流に対する抵抗役）', deriv: '正弦波電流 $I=I_0\\sin\\omega t$ に対し、$V_L = L\\frac{dI}{dt}$、$V_C = \\frac{1}{C}\\int I dt$ を計算して導出。' },
+          { tex: 'Z = \\sqrt{R^2 + \\left(\\omega L - \\frac{1}{\\omega C}\\right)^2}', name: 'RLC直列回路のインピーダンス', deriv: '電圧ベクトル図において、上下逆向き（位相差 $\\pi$）の $V_L$ と $V_C$ の差と $V_R$ の三平方の定理より導出。' },
+          { tex: 'f_0 = \\frac{1}{2\\pi\\sqrt{LC}}', name: '共振周波数', deriv: '$\\omega L = \\frac{1}{\\omega C}$ のときインピーダンスが最小値 $R$ になり電流が最大になることから導出。' }
+        ],
+        blindSpot: '交流電圧計や交流電流計が示す値、および「100 V の家庭用コンセント」は最大値 $V_0$ ではなく「実効値 $V_e = V_0 / \\sqrt{2}$」である！消費電力は実効値で $P = I_e V_e$ となる。',
+        threeSteps: [
+          'まず角周波数 $\\omega = 2\\pi f$ を確認し、$X_L = \\omega L$ と $X_C = 1/(\\omega C)$ を計算する。',
+          '直列なら「電流共通」なので $V_R, V_L, V_C$ のベクトル図を描く（並列なら「電圧共通」）。',
+          '共振条件では $X_L = X_C$ となり、あたかも抵抗 $R$ だけの回路のように振る舞う。'
+        ],
+        problems: [
+          {
+            id: 'p14_1', type: 'choice', level: '標準', title: 'RLC直列共振回路の性質',
+            question: '抵抗 $R$、自己インダクタンス $L$ のコイル、電気容量 $C$ のコンデンサーを直列につなぎ、交流電源に接続した。電源の周波数を変えて共振状態（電流が最大）にしたとき、正しい記述はどれか？',
+            options: [
+              '回路のインピーダンスは $R$ に等しく、電源電圧と電流の位相は一致する。',
+              'コイルの電圧 $V_L$ とコンデンサーの電圧 $V_C$ はともに $0\\text{ V}$ になる。',
+              '回路全体の消費電力は $0$ になる。',
+              '共振周波数は抵抗 $R$ が大きいほど小さくなる。'
+            ],
+            correct: 0,
+            optionFeedback: [
+              '大正解！共振時は $\\omega L = \\frac{1}{\\omega C}$ なので $V_L$ と $V_C$ が大きさが等しく逆向きで打ち消し合います。その結果インピーダンス $Z=R$、位相差 $0$ になります！',
+              '重要ポイント！$V_L$ と $V_C$ はそれぞれ $0$ ではありません（むしろ非常に大きな値になることも）。「ベクトル和が $0$」になるのです。',
+              '電流が最大になるので、抵抗 $R$ での消費電力 $I_e^2 R$ も最大になります。',
+              '共振周波数 $f_0 = \\frac{1}{2\\pi\\sqrt{LC}}$ には $R$ は含まれません！'
+            ],
+            hints: [
+              'インピーダンスの式 $Z = \\sqrt{R^2 + (\\omega L - \\frac{1}{\\omega C})^2}$ で $Z$ が最小になるときを考えよう。',
+              '$\\omega L = \\frac{1}{\\omega C}$ のとき、$V_L = V_C$ だが位相が $180^\\circ$ 逆なので足すと消える。'
+            ],
+            solution: '共振条件 $\\omega L = \\frac{1}{\\omega C}$ のとき、インピーダンスは最小値 $Z = R$ となり、電流と電源電圧の位相は一致します。'
+          }
+        
+          ,{
+            id: 'p14_2', type: 'numeric', level: '標準', title: '交流の実効値と平均消費電力',
+            question: '最大電圧 $V_0 = 100\\sqrt{2}\\text{ V}$ の正弦波交流電源に、$R = 50\\ \\Omega$ の抵抗を1つだけ接続した。この抵抗での平均消費電力 $P$ は何 $\\text{W}$ か？',
+            answer: 200, tolerance: 0.5, unit: 'W',
+            hints: [
+              'まず実効値 $V_e = V_0 / \\sqrt{2} = 100\\text{ V}$ を求める。',
+              '平均消費電力は実効値を使って $P = \\frac{V_e^2}{R}$ で計算できる（最大値で計算して $\\frac{1}{2}$ 倍しても同じ！）。'
+            ],
+            solution: '実効電圧 $V_e = \\frac{100\\sqrt{2}}{\\sqrt{2}} = 100\\text{ V}$。よって平均消費電力 $P = \\frac{V_e^2}{R} = \\frac{100^2}{50} = 200\\text{ W}$。'
+          }
+          ,{
+            id: 'p14_3', type: 'symbolic', level: '難関', title: 'LC電気振動の固有周期（次元検算）',
+            question: '自己インダクタンス $L$ のコイルと電気容量 $C$ のコンデンサーを接続したLC回路における電気振動の固有周期 $T$ はどれか？',
+            options: [
+              '$T = 2\\pi\\sqrt{LC}$',
+              '$T = \\frac{1}{2\\pi\\sqrt{LC}}$',
+              '$T = 2\\pi L C$',
+              '$T = 2\\pi\\sqrt{\\frac{L}{C}}$'
+            ],
+            correct: 0,
+            dimensionCheck: '$V = L \\frac{dI}{dt}$ と $I = C \\frac{dV}{dt}$ より $[L] = [\\Omega \\cdot \\text{s}]$、$[C] = [\\text{s}/\\Omega]$。よって $[LC] = [\\text{s}^2]$ となり、$\\sqrt{LC}$ が時間の次元 $[\\text{s}]$ になる！Bは周波数 $f_0$（$[\\text{Hz}]$）の式。',
+            limitCheck: 'コイル $L$（電流変化への慣性）が大きいほど、またコンデンサー $C$（電荷の溜まりやすさ）が大きいほど、振動はゆっくりになり周期 $T$ は長くなる！',
+            hints: [
+              '角振動数 $\\omega = \\frac{1}{\\sqrt{LC}}$ なので、周期 $T = \\frac{2\\pi}{\\omega}$。',
+              '単振動の周期 $T = 2\\pi\\sqrt{m/K}$ と対応させると、$L$ が質量 $m$、$1/C$ がばね定数 $K$ にあたる！'
+            ],
+            solution: 'コイルが質量 $m$、$1/C$ がばね定数 $K$ に対応する電気振動より $T = 2\\pi\\sqrt{LC}$。'
+          }
+        ]
+      },
+
+      // ---------------- ATOMIC PHYSICS ----------------
+      {
+        id: 'u15', field: 'atomic', number: '15', title: '光量子仮説（光電効果・コンプトン効果）と物質波', level: '基礎〜標準',
+        summary: '「光も粒子であり、電子も波である」という量子力学の入り口を入試頻出パターンで押さえる。',
+        corePrinciple: '光電効果の実験結果は「光の強さ（明るさ）＝光子の数」「光の振動数 $\\nu$ ＝光子1個のエネルギー $h\\nu$」と捉えれば、100%スッキリ理解できる。',
+        formulas: [
+          { tex: 'K_{\\max} = h\\nu - W = e V_0', name: 'アインシュタインの光電効果の式', deriv: '光子1個のエネルギー $h\\nu$ を受け取った電子が、金属から脱出するのに仕事関数 $W$ を使い、残りが最大運動エネルギー $K_{\\max}$ になる。' },
+          { tex: '\\lambda = \\frac{h}{p} = \\frac{h}{mv}', name: 'ド・ブロイ波長（物質波）', deriv: '光子の運動量 $p = h/\\lambda$ を、電子などの粒子にも拡張した関係式。' }
+        ],
+        blindSpot: '光の強さ（明るさ）を強くしても、飛び出す光電子の「最大運動エネルギー $K_{\\max}$」や「阻止電圧 $V_0$」は一切変わらない！増えるのは1秒あたりに飛び出す「電子の数（光電流）」だけ。',
+        threeSteps: [
+          '光電効果では縦軸 $K_{\\max}$（または $eV_0$）、横軸 $\\nu$ の1次関数グラフ $K_{\\max} = h\\nu - W$ を描く（傾きが $h$、y切片が $-W$）。',
+          'コンプトン効果は「光子と電子の完全弾性衝突」として運動量保存（x, y成分）とエネルギー保存を立てる。',
+          'X線の最短波長 $\\lambda_{\\min}$ は $eV = hc/\\lambda_{\\min}$ から即座に出す。'
+        ],
+        problems: [
+          {
+            id: 'p15_1', type: 'choice', level: '標準', title: '光電効果の実験結果と光の強さ・振動数',
+            question: 'ある金属板に振動数 $\\nu$（限界振動数 $\\nu_0$ より大きい）の単色光を当てると光電子が飛び出した。ここで、光の振動数 $\\nu$ は変えずに、光の強さ（単位時間あたりのエネルギー）を2倍にしたとき、何が起こるか？',
+            options: [
+              '飛び出す光電子の数は2倍になるが、最大運動エネルギー $K_{\\max}$ は変わらない。',
+              '飛び出す光電子の数も、最大運動エネルギー $K_{\\max}$ も2倍になる。',
+              '飛び出す光電子の数は変わらず、最大運動エネルギー $K_{\\max}$ が2倍になる。',
+              '阻止電圧 $V_0$ が2倍になる。'
+            ],
+            correct: 0,
+            optionFeedback: [
+              '完璧！光量子仮説の核心です。光の強さを2倍にする＝飛んでくる「光子の個数」を2倍にすること。1個あたりのエネルギー $h\\nu$ は同じなので $K_{\\max} = h\\nu - W$ は不変です。',
+              '古典的な波動論なら強さでエネルギーも増えそうですが、それが実験と合わなかったから光量子仮説が生まれました！',
+              '光電子1個の最大運動エネルギーを決めるのは「振動数 $\\nu$」だけです。',
+              '阻止電圧 $V_0 = K_{\\max}/e$ も振動数だけで決まるので変わりません。'
+            ],
+            hints: [
+              '光量子仮説において「光の強さ」は何に比例するか思い出そう。',
+              '$K_{\\max} = h\\nu - W$ の式の中に「光の強さ」は入っていない！'
+            ],
+            solution: '光の強さ $\\propto$ 単位時間あたりの光子数なので、飛び出す光電子の数（光電流）は2倍になりますが、$K_{\\max} = h\\nu - W$ は振動数 $\\nu$ のみに依存するため変化しません。'
+          }
+        
+          ,{
+            id: 'p15_2', type: 'numeric', level: '標準', title: 'X線のブラッグ反射条件',
+            question: '結晶の格子面間隔 $d = 2.0 \\times 10^{-10}\\text{ m}$ にX線を入射角（格子面とのなす角）$30^\\circ$ で当てたところ、1次（$n=1$）の強い反射X線が観測された。このX線の波長 $\\lambda$ は何 $\\times 10^{-10}\\text{ m}$ か？（例：$1.5 \\times 10^{-10}\\text{ m}$ なら `1.5` と入力）',
+            answer: 2.0, tolerance: 0.05, unit: '×10^-10 m',
+            hints: [
+              'ブラッグ反射の強め合いの条件（経路差＝波長の整数倍）は $2d\\sin\\theta = n\\lambda$。',
+              '$\\theta = 30^\\circ$ なので $\\sin 30^\\circ = 0.5$。$2 \\times 2.0 \\times 0.5 = 1 \\times \\lambda$。'
+            ],
+            solution: 'ブラッグの条件 $2d\\sin\\theta = n\\lambda$ より $2 \\times (2.0 \\times 10^{-10}) \\times \\frac{1}{2} = 1 \\times \\lambda \\Rightarrow \\lambda = 2.0 \\times 10^{-10}\\text{ m}$。'
+          }
+          ,{
+            id: 'p15_3', type: 'symbolic', level: '難関', title: 'コンプトン効果の波長変化（極限チェック）',
+            question: '静止している質量 $m$ の電子に波長 $\\lambda$ のX線光子が衝突し、散乱角 $\\theta$ の方向に散乱されたとき、X線の波長の伸び $\\Delta \\lambda = \\lambda\' - \\lambda$ として正しい式はどれか？（プランク定数 $h$、光速 $c$）',
+            options: [
+              '$\\Delta\\lambda = \\frac{h}{mc}(1 - \\cos\\theta)$',
+              '$\\Delta\\lambda = \\frac{h}{mc}(1 + \\cos\\theta)$',
+              '$\\Delta\\lambda = \\frac{hc}{m}(1 - \\cos\\theta)$',
+              '$\\Delta\\lambda = \\frac{h}{mc}\\sin\\theta$'
+            ],
+            correct: 0,
+            dimensionCheck: 'コンプトン波長 $\\frac{h}{mc}$ は $[\\text{J}\\cdot\\text{s}] / ([\\text{kg}]\\cdot[\\text{m/s}]) = [\\text{m}]$（長さ）！Cは $c$ が分子にあり長さに一致しない。',
+            limitCheck: '①散乱角 $\\theta = 0^\\circ$（衝突せず素通り）なら波長変化は $0$ になるはず。Bは $2h/mc$ になり矛盾！ ② $\\theta = 180^\\circ$（正面衝突で真後ろへ跳ね返り）で最大の伸び $2h/mc$ になるはず。Dは $\\sin 180^\\circ = 0$ で矛盾！',
+            hints: [
+              '素通り（$\\theta = 0^\\circ$）なら波長の伸び $\\Delta\\lambda = 0$。',
+              '正面衝突（$\\theta = 180^\\circ$）で電子に最大のエネルギーを渡すので $\\Delta\\lambda$ は最大になる！'
+            ],
+            solution: '運動量保存とエネルギー保存から $\\Delta\\lambda = \\frac{h}{mc}(1-\\cos\\theta)$ が導かれます。$\theta=0, 180^\\circ$ の極限チェックで一発で判別できます。'
+          }
+        ]
+      },
+      {
+        id: 'u16', field: 'atomic', number: '16', title: 'ボーアの原子モデルと原子核・核エネルギー', level: '標準〜難関',
+        summary: '水素原子のスペクトル導出と、半減期・質量欠損 $E=\\Delta m c^2$ を確実に得点源にする。',
+        corePrinciple: 'ボーアのモデルは以下の3本の式を連立するだけで、軌道半径 $r_n$ もエネルギー準位 $E_n$ もすべて導ける：① 円運動の運動方程式、② 量子条件（$2\\pi r = n \\frac{h}{mv}$）、③ 振動数条件（$h\\nu = E_m - E_n$）。',
+        formulas: [
+          { tex: '2\\pi r_n = n\\frac{h}{mv_n}', name: 'ボーアの量子条件', deriv: '電子の物質波が円周上で定常波を作って消えない条件「円周＝波長の整数倍」より導出。' },
+          { tex: 'N = N_0 \\left(\\frac{1}{2}\\right)^{\\frac{t}{T}}', name: '放射性崩壊と半減期', deriv: '半減期 $T$ ごとに原子核の数が $1/2$ になる指数関数的な減少式。' },
+          { tex: 'E = \\Delta m c^2', name: '質量とエネルギーの等価性', deriv: '核反応前後の質量欠損 $\\Delta m = (\\text{反応前の質量和}) - (\\text{反応後の質量和})$ が放出エネルギーになる。' }
+        ],
+        blindSpot: '結合エネルギーの定義に注意！「結合エネルギーが大きい原子核ほど安定」であり、質量欠損 $\\Delta m$ は「バラバラの核子の質量和 $-$ 原子核の質量」で定義される。',
+        threeSteps: [
+          'ボーアモデルでは「運動方程式」と「量子条件」から $v$ を消去して半径 $r_n \\propto n^2$ を出し、エネルギー $E_n = -\\frac{E_1}{n^2}$ を求める。',
+          '核反応式では「左辺と右辺の質量数（上）の和」「原子番号（下）の和」がそれぞれ保存する。',
+          '放出エネルギーを問われたら、「反応前の質量和 $-$ 反応後の質量和」か「反応後の結合エネルギー和 $-$ 反応前の結合エネルギー和」で求める！'
+        ],
+        problems: [
+          {
+            id: 'p16_1', type: 'numeric', level: '基礎', title: '放射性原子核の半減期計算',
+            question: '半減期が $8.0$ 日の放射性同位体（ヨウ素131など）がある。最初に $1.6 \\times 10^{10}$ 個あった原子核が、$24$ 日後に崩壊せずに残っている個数は何 $\\times 10^{9}$ 個か？（例：$4.0 \\times 10^9$ 個なら `4` と入力）',
+            answer: 2.0, tolerance: 0.05, unit: '×10^9 個',
+            hints: [
+              '経過時間 $24$ 日は、半減期 $8.0$ 日の何回分か計算しよう。$24 / 8.0 = 3$ 回。',
+              '$N = 1.6 \\times 10^{10} \\times (1/2)^3 = 1.6 \\times 10^{10} \\times \\frac{1}{8}$。',
+              '$0.2 \\times 10^{10} = 2.0 \\times 10^9$ 個！'
+            ],
+            solution: '$24\\text{ 日} = 3 \\times 8.0\\text{ 日}$ より半減期3回分なので、残存数は $1.6 \\times 10^{10} \\times \\left(\\frac{1}{2}\\right)^3 = 0.2 \\times 10^{10} = 2.0 \\times 10^9$ 個。'
+          }
+        
+          ,{
+            id: 'p16_2', type: 'guided', level: '標準', title: 'ボーアの水素原子モデルとスペクトル遷移',
+            question: '水素原子のエネルギー準位が $E_n = -\\frac{13.6}{n^2}\\text{ eV}$ ($n=1,2,3\\dots$) で与えられるとき、$n=3$ の状態から $n=2$ の状態へ遷移する際に放出される光子のエネルギーと系列を確認せよ。',
+            steps: [
+              {
+                prompt: '【Step 1】$n=3$ と $n=2$ のエネルギー準位の値 $E_3, E_2$ を計算せよ。',
+                options: [
+                  '$E_3 \\approx -1.51\\text{ eV},\\ E_2 = -3.40\\text{ eV}$',
+                  '$E_3 \\approx -4.53\\text{ eV},\\ E_2 = -6.80\\text{ eV}$'
+                ],
+                correct: 0,
+                feedback: '正解！$n^2$ で割るので、$E_3 = -13.6/9 \\approx -1.51\\text{ eV}$、$E_2 = -13.6/4 = -3.40\\text{ eV}$ です。'
+              },
+              {
+                prompt: '【Step 2】ボーアの振動数条件 $h\\nu = E_3 - E_2$ より、放出される光子のエネルギーは何 $\\text{eV}$ か？',
+                options: [
+                  '$1.89\\text{ eV}$（可視光・バルマー系列）',
+                  '$4.91\\text{ eV}$（紫外線・ライマン系列）'
+                ],
+                correct: 0,
+                feedback: '完璧！$-1.51 - (-3.40) = 1.89\\text{ eV}$ であり、$n=2$ に落ちる遷移は可視光を含む「バルマー系列」の赤色輝線（$H_\\alpha$ 線）です！'
+              }
+            ],
+            hints: [
+              '分母は $n$ ではなく $n^2$ である点に注意！',
+              '高い準位（負の絶対値が小さい）から低い準位へ落ちるとき、その差 $E_{\\text{上}} - E_{\\text{下}}$ の光子を放出する。'
+            ],
+            solution: '$h\\nu = E_3 - E_2 = -1.51 - (-3.40) = 1.89\\text{ eV}$。$n=2$ への遷移はバルマー系列、$n=1$ への遷移はライマン系列と呼ばれます。'
+          }
+          ,{
+            id: 'p16_3', type: 'numeric', level: '難関', title: '核融合反応と結合エネルギーの差',
+            question: '重水素 $^2_1\\text{H}$（結合エネルギー $2.2\\text{ MeV}$）と三重水素 $^3_1\\text{H}$（結合エネルギー $8.5\\text{ MeV}$）が核融合し、ヘリウム $^4_2\\text{He}$（結合エネルギー $28.3\\text{ MeV}$）と中性子 $^1_0\\text{n}$（単独の核子なので結合エネルギー $0\\text{ MeV}$）が1個できた。この反応で放出されるエネルギーは何 $\\text{MeV}$ か？',
+            answer: 17.6, tolerance: 0.1, unit: 'MeV',
+            hints: [
+              '結合エネルギーが大きいほど「安定（エネルギーが低い状態）」になっている！',
+              'よって放出エネルギー $=$（反応後の結合エネルギーの和）$-$（反応前の結合エネルギーの和）で計算できる！'
+            ],
+            solution: '（反応後の結合エネルギー和）$-$（反応前の結合エネルギー和）$= (28.3 + 0) - (2.2 + 8.5) = 28.3 - 10.7 = 17.6\\text{ MeV}$。（質量和の引き算とは「後−前」で符号が逆になる点に注意！）'
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE & PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = 'physics_master_v1';
+    let state = {
+      view: 'dashboard', // 'dashboard' | 'study' | 'simulator' | 'formulas' | 'review'
+      activeUnitId: 'u1',
+      studyTab: 'lecture', // 'lecture' | 'practice'
+      activeProblemIdx: 0,
+      activeSimId: 'mechanics',
+      darkMode: false,
+      xp: 0,
+      streak: 1,
+      solvedProblems: {}, // { problemId: { correct: boolean, confidence: 'perfect'|'unsure'|'review', timestamp: number } }
+      completedUnits: {}, // { unitId: true }
+      scratchpad: {}, // { problemId: string }
+      reviewQuiz: null
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed, reviewQuiz: null };
+        }
+      } catch (e) { /* ignore sandbox storage restrictions */ }
+      if (state.darkMode) document.documentElement.classList.add('dark');
+    }
+
+    function saveState() {
+      try {
+        const toSave = { ...state, reviewQuiz: null };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+      } catch (e) { /* ignore */ }
+    }
+
+    // =========================================================================
+    // 3. UTILITIES (KATEX, TOAST, CONFETTI, SIDEBAR)
+    // =========================================================================
+    function renderMath(container) {
+      if (!container) return;
+      try {
+        if (typeof renderMathInElement === 'function') {
+          renderMathInElement(container, {
+            delimiters: [
+              { left: '$$', right: '$$', display: true },
+              { left: '$', right: '$', display: false },
+              { left: '\\(', right: '\\)', display: false },
+              { left: '\\[', right: '\\]', display: true }
+            ],
+            throwOnError: false
+          });
+        }
+      } catch (e) { /* fallback cleanly */ }
+    }
+
+    function showToast(msg, type = 'info') {
+      const box = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-slate-800 text-white dark:bg-slate-700'
+      };
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 transition-all transform translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      box.appendChild(el);
+      requestAnimationFrame(() => {
+        el.classList.remove('translate-y-2', 'opacity-0');
+      });
+      setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => el.remove(), 250);
+      }, 2800);
+    }
+
+    function addXP(amount) {
+      state.xp += amount;
+      saveState();
+      updateHeaderStats();
+    }
+
+    function updateHeaderStats() {
+      const xpEl = document.getElementById('headerXP');
+      const stEl = document.getElementById('headerStreak');
+      if (xpEl) xpEl.textContent = `${state.xp} XP`;
+      if (stEl) stEl.textContent = `${state.streak}日`;
+      const progEl = document.getElementById('sidebarProgressText');
+      if (progEl) {
+        const doneCount = Object.keys(state.completedUnits).length;
+        progEl.textContent = `${doneCount} / ${UNITS.length}`;
+      }
+    }
+
+    function getFieldColorClasses(color) {
+      const map = {
+        blue: { badge: 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300', bar: 'bg-blue-500', border: 'border-blue-200 dark:border-blue-800' },
+        orange: { badge: 'bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300', bar: 'bg-orange-500', border: 'border-orange-200 dark:border-orange-800' },
+        teal: { badge: 'bg-teal-100 text-teal-700 dark:bg-teal-900/40 dark:text-teal-300', bar: 'bg-teal-500', border: 'border-teal-200 dark:border-teal-800' },
+        purple: { badge: 'bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300', bar: 'bg-purple-500', border: 'border-purple-200 dark:border-purple-800' },
+        rose: { badge: 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300', bar: 'bg-rose-500', border: 'border-rose-200 dark:border-rose-800' }
+      };
+      return map[color] || map.blue;
+    }
+
+    // =========================================================================
+    // 4. SIDEBAR & NAVIGATION RENDERING
+    // =========================================================================
+    function renderSidebar() {
+      const list = document.getElementById('sidebarUnitList');
+      const q = (document.getElementById('unitSearchInput')?.value || '').trim().toLowerCase();
+      let html = '';
+
+      FIELDS.forEach(field => {
+        const fieldUnits = UNITS.filter(u => u.field === field.id && (!q || u.title.toLowerCase().includes(q) || u.summary.toLowerCase().includes(q)));
+        if (fieldUnits.length === 0) return;
+
+        html += `<div class="mb-2">
+          <div class="px-2 py-1 text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">${field.name}</div>
+          <div class="space-y-1 mt-1">`;
+
+        fieldUnits.forEach(u => {
+          const isActive = state.view === 'study' && state.activeUnitId === u.id;
+          const isDone = !!state.completedUnits[u.id];
+          const solvedCount = u.problems.filter(p => state.solvedProblems[p.id]?.correct).length;
+          html += `
+            <button data-unit-id="${u.id}" class="sidebar-unit-btn w-full text-left px-2.5 py-2 rounded-lg text-xs transition flex items-start gap-2 ${isActive ? 'bg-brand-50 dark:bg-brand-900/30 text-brand-700 dark:text-brand-300 font-semibold ring-1 ring-brand-200 dark:ring-brand-800' : 'hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300'}">
+              <span class="mt-0.5 w-4 h-4 rounded-full flex items-center justify-center shrink-0 text-[10px] ${isDone ? 'bg-emerald-500 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}">
+                ${isDone ? '✓' : u.number}
+              </span>
+              <span class="flex-1 min-w-0">
+                <span class="block truncate">${u.title}</span>
+                <span class="block text-[10px] text-slate-400 mt-0.5">${u.level} • 演習 ${solvedCount}/${u.problems.length}</span>
+              </span>
+            </button>`;
+        });
+        html += `</div></div>`;
+      });
+
+      list.innerHTML = html || `<div class="p-4 text-xs text-slate-400 text-center">該当する単元がありません</div>`;
+      list.querySelectorAll('.sidebar-unit-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeUnitId = btn.dataset.unitId;
+          state.view = 'study';
+          state.studyTab = 'lecture';
+          state.activeProblemIdx = 0;
+          closeMobileSidebar();
+          saveState();
+          renderApp();
+        });
+      });
+    }
+
+    function updateNavTabs() {
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const active = btn.dataset.nav === state.view;
+        if (active) {
+          btn.classList.add('bg-white', 'dark:bg-slate-700', 'text-brand-600', 'dark:text-white', 'shadow-sm');
+          btn.classList.remove('text-slate-600', 'dark:text-slate-300');
+        } else {
+          btn.classList.remove('bg-white', 'dark:bg-slate-700', 'text-brand-600', 'dark:text-white', 'shadow-sm');
+          btn.classList.add('text-slate-600', 'dark:text-slate-300');
+        }
+      });
+    }
+
+    function openMobileSidebar() {
+      document.getElementById('curriculumSidebar').classList.remove('-translate-x-full');
+      document.getElementById('sidebarBackdrop').classList.remove('hidden');
+    }
+    function closeMobileSidebar() {
+      document.getElementById('curriculumSidebar').classList.add('-translate-x-full');
+      document.getElementById('sidebarBackdrop').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 5. DASHBOARD VIEW
+    // =========================================================================
+    function renderDashboard(container) {
+      const totalProblems = UNITS.reduce((s, u) => s + u.problems.length, 0);
+      const solvedCorrect = Object.values(state.solvedProblems).filter(x => x.correct).length;
+      const doneUnits = Object.keys(state.completedUnits).length;
+      const overallPct = Math.round((solvedCorrect / totalProblems) * 100);
+
+      // Next recommended unit
+      const nextUnit = UNITS.find(u => !state.completedUnits[u.id]) || UNITS[0];
+      const reviewItems = [];
+      UNITS.forEach(u => u.problems.forEach((p, idx) => {
+        const rec = state.solvedProblems[p.id];
+        if (rec && (!rec.correct || rec.confidence === 'review' || rec.confidence === 'unsure')) {
+          reviewItems.push({ unit: u, problem: p, idx });
+        }
+      }));
+
+      let rankName = '物理入門者';
+      if (state.xp >= 300) rankName = '難関大突破ランナー';
+      else if (state.xp >= 150) rankName = '原理理解マスター';
+      else if (state.xp >= 50) rankName = '基礎固めチャレンジャー';
+
+      container.innerHTML = `
+        <div class="space-y-6">
+          <!-- Hero Banner -->
+          <div class="rounded-2xl bg-gradient-to-br from-slate-900 via-brand-900 to-indigo-900 text-white p-6 sm:p-8 shadow-lg relative overflow-hidden">
+            <div class="relative z-10 max-w-3xl">
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 text-xs font-semibold text-blue-200 mb-3">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> 王道・原理からの受験物理
+              </div>
+              <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-snug">
+                公式の丸暗記を卒業し、<br class="hidden sm:inline" />物理現象の本質で難関大を制する。
+              </h1>
+              <p class="text-sm text-blue-100/90 mt-2.5 leading-relaxed">
+                高校物理の全5分野・16単元を基礎から体系化。原理と導出の講義、リアルタイム物理シミュレーター、思考を誘導する段階式演習で、初見の入試問題が「見える」実力を養成します。
+              </p>
+              <div class="mt-5 flex flex-wrap gap-3">
+                <button id="dashStartNextBtn" class="px-5 py-2.5 rounded-xl bg-white text-brand-900 font-bold text-sm hover:bg-blue-50 transition shadow flex items-center gap-2">
+                  <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+                  ${doneUnits === 0 ? '第1単元から始める' : `続きを学ぶ：${nextUnit.number}. ${nextUnit.title}`}
+                </button>
+                <button id="dashOpenLabBtn" class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-sm transition flex items-center gap-2">
+                  <i data-lucide="activity" class="w-4 h-4"></i> 物理シミュレーターを開く
+                </button>
+              </div>
+            </div>
+            <div class="hidden lg:block absolute right-8 bottom-6 text-right opacity-90">
+              <div class="text-xs text-blue-200">現在のランク</div>
+              <div class="text-xl font-bold text-amber-300 mt-0.5">${rankName}</div>
+              <div class="text-xs text-blue-200 mt-1">総合演習達成率 ${overallPct}% (${solvedCorrect}/${totalProblems}問)</div>
+            </div>
+          </div>
+
+          <!-- Stats Row -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+              <div class="text-xs text-slate-500 dark:text-slate-400">単元完了</div>
+              <div class="text-2xl font-bold mt-1">${doneUnits} <span class="text-sm font-normal text-slate-400">/ ${UNITS.length}</span></div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+              <div class="text-xs text-slate-500 dark:text-slate-400">問題正解数</div>
+              <div class="text-2xl font-bold mt-1 text-emerald-600 dark:text-emerald-400">${solvedCorrect} <span class="text-sm font-normal text-slate-400">/ ${totalProblems}</span></div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+              <div class="text-xs text-slate-500 dark:text-slate-400">要復習キュー</div>
+              <div class="text-2xl font-bold mt-1 text-amber-600 dark:text-amber-400">${reviewItems.length} <span class="text-sm font-normal text-slate-400">問</span></div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+              <div class="text-xs text-slate-500 dark:text-slate-400">獲得XP</div>
+              <div class="text-2xl font-bold mt-1 text-brand-600 dark:text-brand-400">${state.xp}</div>
+            </div>
+          </div>
+
+          <!-- 5 Fields Mastery Grid -->
+          <div>
+            <h2 class="text-base font-bold mb-3 flex items-center gap-2">
+              <i data-lucide="layers" class="w-4 h-4 text-brand-500"></i> 分野別マスター状況（高校物理 全5分野）
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+              ${FIELDS.map(f => {
+                const fUnits = UNITS.filter(u => u.field === f.id);
+                const fProbs = fUnits.reduce((s, u) => s + u.problems.length, 0);
+                const fSolved = fUnits.reduce((s, u) => s + u.problems.filter(p => state.solvedProblems[p.id]?.correct).length, 0);
+                const pct = fProbs ? Math.round((fSolved / fProbs) * 100) : 0;
+                const cls = getFieldColorClasses(f.color);
+                return `
+                  <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 flex flex-col justify-between shadow-sm hover:border-brand-300 dark:hover:border-brand-700 transition">
+                    <div>
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${cls.badge}">${f.name}</span>
+                        <span class="text-xs font-semibold text-slate-500">${fUnits.length}単元 • ${pct}%</span>
+                      </div>
+                      <p class="text-xs text-slate-600 dark:text-slate-400 mt-2.5 leading-relaxed">${f.desc}</p>
+                    </div>
+                    <div class="mt-4">
+                      <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                        <div class="h-full ${cls.bar} transition-all duration-300" style="width:${pct}%"></div>
+                      </div>
+                      <div class="mt-3 flex items-center justify-between gap-2">
+                        <button data-jump-field="${f.id}" class="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline flex items-center gap-1">
+                          単元を学ぶ <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <button data-jump-sim="${f.simId}" class="text-xs text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 flex items-center gap-1">
+                          <i data-lucide="sliders" class="w-3 h-3"></i> ラボで実験
+                        </button>
+                      </div>
+                    </div>
+                  </div>`;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Core Study Method Guide -->
+          <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+            <h3 class="text-sm font-bold flex items-center gap-2 text-slate-900 dark:text-white">
+              <i data-lucide="compass" class="w-4 h-4 text-amber-500"></i> 合格するための「王道・受験物理 3つの鉄則」
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-3 text-xs leading-relaxed">
+              <div class="p-3.5 rounded-lg bg-slate-50 dark:bg-slate-800/60">
+                <div class="font-bold text-slate-800 dark:text-slate-100 mb-1">1. まず現象を「図」に描く</div>
+                <p class="text-slate-600 dark:text-slate-400">式を立てる前に、必ず着目物体・働く力・座標軸・変化前後の図を描く。図が描ければ問題の半分は解けたも同然。</p>
+              </div>
+              <div class="p-3.5 rounded-lg bg-slate-50 dark:bg-slate-800/60">
+                <div class="font-bold text-slate-800 dark:text-slate-100 mb-1">2. 公式は「導出の筋道」とセット</div>
+                <p class="text-slate-600 dark:text-slate-400">丸暗記の公式は条件が少し変わると使えなくなる。基本法則（運動方程式・第一法則など）からどう導かれるかを常に意識する。</p>
+              </div>
+              <div class="p-3.5 rounded-lg bg-slate-50 dark:bg-slate-800/60">
+                <div class="font-bold text-slate-800 dark:text-slate-100 mb-1">3. 次元と極限で必ず検算する</div>
+                <p class="text-slate-600 dark:text-slate-400">文字式が出たら「単位（次元）が合っているか」「質量 $m=0$ や角度 $\\theta=0$ にしたら常識と合うか」を確認する習慣をつける。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('dashStartNextBtn')?.addEventListener('click', () => {
+        state.activeUnitId = nextUnit.id;
+        state.view = 'study';
+        state.studyTab = 'lecture';
+        state.activeProblemIdx = 0;
+        saveState();
+        renderApp();
+      });
+      document.getElementById('dashOpenLabBtn')?.addEventListener('click', () => {
+        state.view = 'simulator';
+        saveState();
+        renderApp();
+      });
+      container.querySelectorAll('[data-jump-field]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const first = UNITS.find(u => u.field === btn.dataset.jumpField);
+          if (first) {
+            state.activeUnitId = first.id;
+            state.view = 'study';
+            state.studyTab = 'lecture';
+            state.activeProblemIdx = 0;
+            saveState();
+            renderApp();
+          }
+        });
+      });
+      container.querySelectorAll('[data-jump-sim]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeSimId = btn.dataset.jumpSim;
+          state.view = 'simulator';
+          saveState();
+          renderApp();
+        });
+      });
+    }
+
+    // =========================================================================
+    // 6. STUDY VIEW (LECTURE + INTERACTIVE PRACTICE)
+    // =========================================================================
+    function renderStudyView(container) {
+      const unit = UNITS.find(u => u.id === state.activeUnitId) || UNITS[0];
+      const field = FIELDS.find(f => f.id === unit.field);
+      const cls = getFieldColorClasses(field.color);
+      const isDone = !!state.completedUnits[unit.id];
+      const unitIdx = UNITS.findIndex(u => u.id === unit.id);
+      const prevUnit = unitIdx > 0 ? UNITS[unitIdx - 1] : null;
+      const nextUnit = unitIdx < UNITS.length - 1 ? UNITS[unitIdx + 1] : null;
+
+      container.innerHTML = `
+        <div class="max-w-4xl mx-auto space-y-5">
+          <!-- Unit Header -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${cls.badge}">${field.short} • 単元${unit.number}</span>
+                <span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-medium">${unit.level}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="toggleUnitCompleteBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 ${isDone ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300' : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 hover:bg-slate-200'}">
+                  <i data-lucide="${isDone ? 'check-circle-2' : 'circle'}" class="w-3.5 h-3.5"></i>
+                  ${isDone ? '単元完了済み' : 'この単元を完了にする'}
+                </button>
+              </div>
+            </div>
+            <h1 class="text-xl sm:text-2xl font-extrabold mt-2.5 text-slate-900 dark:text-white">${unit.title}</h1>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">${unit.summary}</p>
+
+            <!-- Lecture / Practice Tabs -->
+            <div class="flex items-center gap-2 mt-4 pt-3 border-t border-slate-100 dark:border-slate-800">
+              <button data-stab="lecture" class="study-tab-btn px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${state.studyTab === 'lecture' ? 'bg-brand-600 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">
+                <i data-lucide="book-open" class="w-3.5 h-3.5"></i> 講義・原理理解
+              </button>
+              <button data-stab="practice" class="study-tab-btn px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${state.studyTab === 'practice' ? 'bg-brand-600 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">
+                <i data-lucide="pen-tool" class="w-3.5 h-3.5"></i> 実践演習 (${unit.problems.length}問)
+              </button>
+              <button id="unitOpenSimBtn" class="ml-auto px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 transition flex items-center gap-1.5">
+                <i data-lucide="activity" class="w-3.5 h-3.5"></i> ${field.short}ラボで実験
+              </button>
+            </div>
+          </div>
+
+          <!-- Tab Content -->
+          <div id="studyTabBody"></div>
+
+          <!-- Unit Footer Nav -->
+          <div class="flex items-center justify-between pt-2">
+            ${prevUnit ? `<button data-goto-unit="${prevUnit.id}" class="px-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold hover:border-brand-400 transition flex items-center gap-1.5"><i data-lucide="chevron-left" class="w-4 h-4"></i> 前へ: ${prevUnit.title}</button>` : '<div></div>'}
+            ${nextUnit ? `<button data-goto-unit="${nextUnit.id}" class="px-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold hover:border-brand-400 transition flex items-center gap-1.5">次へ: ${nextUnit.title} <i data-lucide="chevron-right" class="w-4 h-4"></i></button>` : '<div></div>'}
+          </div>
+        </div>
+      `;
+
+      document.getElementById('toggleUnitCompleteBtn').addEventListener('click', () => {
+        if (state.completedUnits[unit.id]) {
+          delete state.completedUnits[unit.id];
+          showToast('完了マークを解除しました');
+        } else {
+          state.completedUnits[unit.id] = true;
+          addXP(30);
+          showToast('単元を完了しました！ (+30 XP)', 'success');
+          if (typeof confetti === 'function') confetti({ particleCount: 45, spread: 60, origin: { y: 0.7 } });
+        }
+        saveState();
+        renderApp();
+      });
+
+      container.querySelectorAll('.study-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.studyTab = btn.dataset.stab;
+          saveState();
+          renderStudyTabBody(unit);
+          renderStudyView(container);
+        });
+      });
+
+      document.getElementById('unitOpenSimBtn').addEventListener('click', () => {
+        state.activeSimId = field.simId;
+        state.view = 'simulator';
+        saveState();
+        renderApp();
+      });
+
+      container.querySelectorAll('[data-goto-unit]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeUnitId = btn.dataset.gotoUnit;
+          state.studyTab = 'lecture';
+          state.activeProblemIdx = 0;
+          saveState();
+          renderApp();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+
+      renderStudyTabBody(unit);
+    }
+
+    function renderStudyTabBody(unit) {
+      const body = document.getElementById('studyTabBody');
+      if (!body) return;
+
+      if (state.studyTab === 'lecture') {
+        body.innerHTML = `
+          <div class="space-y-4">
+            <!-- Core Principle -->
+            <div class="bg-gradient-to-r from-brand-50 to-indigo-50 dark:from-brand-950/40 dark:to-indigo-950/40 border border-brand-200 dark:border-brand-800/60 rounded-2xl p-5">
+              <div class="text-xs font-bold text-brand-700 dark:text-brand-300 flex items-center gap-1.5 uppercase tracking-wider">
+                <i data-lucide="lightbulb" class="w-4 h-4"></i> この単元の物理的本質
+              </div>
+              <p class="text-sm sm:text-base font-medium text-slate-800 dark:text-slate-100 mt-2 leading-relaxed">${unit.corePrinciple}</p>
+            </div>
+
+            <!-- Formulas & Derivations -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+              <h2 class="text-sm font-bold flex items-center gap-2 mb-3">
+                <i data-lucide="sigma" class="w-4 h-4 text-brand-500"></i> 重要公式と導出プロセス（丸暗記禁止！）
+              </h2>
+              <div class="space-y-3">
+                ${unit.formulas.map(f => `
+                  <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <span class="text-xs font-bold text-slate-700 dark:text-slate-200">${f.name}</span>
+                    </div>
+                    <div class="my-2 text-base sm:text-lg text-slate-900 dark:text-white overflow-x-auto">$$${f.tex}$$</div>
+                    <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed"><span class="font-semibold text-brand-600 dark:text-brand-400">導出・意味：</span>${f.deriv}</p>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Blind Spot Warning -->
+            <div class="bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 rounded-2xl p-5">
+              <div class="text-xs font-bold text-amber-800 dark:text-amber-300 flex items-center gap-1.5">
+                <i data-lucide="alert-triangle" class="w-4 h-4"></i> 王道チェック「ここが盲点！」受験生の典型ミス
+              </div>
+              <p class="text-xs sm:text-sm text-amber-950 dark:text-amber-100 mt-2 leading-relaxed">${unit.blindSpot}</p>
+            </div>
+
+            <!-- 3-Step Approach -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+              <h2 class="text-sm font-bold flex items-center gap-2 mb-3">
+                <i data-lucide="list-ordered" class="w-4 h-4 text-emerald-500"></i> 解法アプローチ 3ステップ
+              </h2>
+              <ol class="space-y-2.5">
+                ${unit.threeSteps.map((s, i) => `
+                  <li class="flex items-start gap-3 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+                    <span class="w-6 h-6 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">${i + 1}</span>
+                    <span class="leading-relaxed">${s}</span>
+                  </li>
+                `).join('')}
+              </ol>
+              <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex justify-end">
+                <button id="goToPracticeBtn" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition shadow flex items-center gap-2">
+                  この単元の演習問題へ進む <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+        document.getElementById('goToPracticeBtn')?.addEventListener('click', () => {
+          state.studyTab = 'practice';
+          saveState();
+          renderStudyView(document.getElementById('viewContainer'));
+        });
+      } else {
+        // Practice Tab
+        const probIdx = Math.min(state.activeProblemIdx, unit.problems.length - 1);
+        const prob = unit.problems[probIdx];
+        const rec = state.solvedProblems[prob.id];
+
+        body.innerHTML = `
+          <div class="space-y-4">
+            <!-- Problem Selector -->
+            <div class="flex flex-wrap items-center gap-2">
+              ${unit.problems.map((p, idx) => {
+                const pRec = state.solvedProblems[p.id];
+                const active = idx === probIdx;
+                return `
+                  <button data-pidx="${idx}" class="prob-pill px-3.5 py-2 rounded-xl text-xs font-semibold border transition flex items-center gap-1.5 ${active ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 border-transparent' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'}">
+                    <span>問題 ${idx + 1} (${p.level})</span>
+                    ${pRec ? (pRec.correct ? '<span class="text-emerald-400">●</span>' : '<span class="text-rose-400">▲</span>') : ''}
+                  </button>`;
+              }).join('')}
+            </div>
+
+            <!-- Interactive Problem Card -->
+            <div id="interactiveProblemCard"></div>
+          </div>
+        `;
+
+        body.querySelectorAll('.prob-pill').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.activeProblemIdx = parseInt(btn.dataset.pidx, 10);
+            saveState();
+            renderStudyTabBody(unit);
+          });
+        });
+
+        renderProblemWidget(document.getElementById('interactiveProblemCard'), prob, unit);
+      }
+
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+      renderMath(body);
+    }
+
+    // =========================================================================
+    // 7. INTERACTIVE PROBLEM WIDGET (GUIDED / NUMERIC / CHOICE + HINTS + SCRATCHPAD)
+    // =========================================================================
+    function renderProblemWidget(target, prob, unit) {
+      let hintsRevealed = 0;
+      let guidedStep = 0;
+      let guidedDone = false;
+      const savedMemo = state.scratchpad[prob.id] || '';
+      const typeLabel = prob.type === 'guided' ? 'ステップ誘導型' : prob.type === 'numeric' ? '数値計算入力型' : prob.type === 'diagram' ? '作図チェック型' : prob.type === 'symbolic' ? '文字式・検算トレーナー' : '概念診断・選択型';
+
+      target.innerHTML = `
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-brand-50 dark:bg-brand-900/30 text-brand-700 dark:text-brand-300 text-xs font-bold">${typeLabel}</span>
+              <span class="text-xs font-semibold text-slate-500">${prob.title}</span>
+            </div>
+            <button id="toggleMemoBtn" class="text-xs font-semibold text-slate-500 hover:text-brand-600 flex items-center gap-1">
+              <i data-lucide="edit-3" class="w-3.5 h-3.5"></i> 計算メモ帳
+            </button>
+          </div>
+
+          <div class="text-sm sm:text-base leading-relaxed text-slate-800 dark:text-slate-100 bg-slate-50 dark:bg-slate-800/50 p-4 rounded-xl border border-slate-100 dark:border-slate-800">
+            ${prob.question}
+          </div>
+
+          <!-- Collapsible Scratchpad -->
+          <div id="scratchpadBox" class="hidden">
+            <textarea id="scratchpadArea" rows="3" placeholder="ここに思考の途中式や力のつり合いメモを書き込めます（自動保存）..." class="w-full p-3 text-xs font-mono rounded-xl bg-amber-50/50 dark:bg-slate-800 border border-amber-200 dark:border-slate-700 outline-none focus:border-brand-500">${savedMemo}</textarea>
+          </div>
+
+          <!-- Progressive Hints -->
+          <div>
+            <div class="flex items-center gap-2">
+              <button id="revealHintBtn" class="px-3 py-1.5 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-amber-800 dark:text-amber-300 text-xs font-semibold hover:bg-amber-100 transition flex items-center gap-1.5">
+                <i data-lucide="help-circle" class="w-3.5 h-3.5"></i> 解法の糸口（ヒント）を見る (<span id="hintCountText">0/${prob.hints.length}</span>)
+              </button>
+            </div>
+            <div id="hintsList" class="mt-2 space-y-1.5"></div>
+          </div>
+
+          <!-- Answer Area -->
+          <div id="answerInteractionArea" class="pt-2 border-t border-slate-100 dark:border-slate-800"></div>
+
+          <!-- Solution & Confidence Area (shown after solve or reveal) -->
+          <div id="solutionBox" class="hidden space-y-3 pt-3 border-t border-slate-200 dark:border-slate-800"></div>
+        </div>
+      `;
+
+      // Memo toggle & save
+      document.getElementById('toggleMemoBtn').addEventListener('click', () => {
+        document.getElementById('scratchpadBox').classList.toggle('hidden');
+      });
+      document.getElementById('scratchpadArea').addEventListener('input', (e) => {
+        state.scratchpad[prob.id] = e.target.value;
+        saveState();
+      });
+
+      // Progressive Hints
+      document.getElementById('revealHintBtn').addEventListener('click', () => {
+        if (hintsRevealed >= prob.hints.length) return;
+        const list = document.getElementById('hintsList');
+        const item = document.createElement('div');
+        item.className = 'p-2.5 rounded-lg bg-amber-50/70 dark:bg-amber-950/30 text-xs text-amber-900 dark:text-amber-200 border border-amber-100 dark:border-amber-900/50';
+        item.innerHTML = `<span class="font-bold">糸口 ${hintsRevealed + 1}：</span>${prob.hints[hintsRevealed]}`;
+        list.appendChild(item);
+        hintsRevealed++;
+        document.getElementById('hintCountText').textContent = `${hintsRevealed}/${prob.hints.length}`;
+        renderMath(item);
+      });
+
+      const ansArea = document.getElementById('answerInteractionArea');
+      const solBox = document.getElementById('solutionBox');
+
+      function showSolution(isCorrect) {
+        if (!state.solvedProblems[prob.id]?.correct && isCorrect) {
+          addXP(20);
+          if (typeof confetti === 'function') confetti({ particleCount: 35, spread: 50, origin: { y: 0.75 } });
+        }
+        state.solvedProblems[prob.id] = {
+          correct: isCorrect || !!state.solvedProblems[prob.id]?.correct,
+          confidence: isCorrect ? 'perfect' : 'review',
+          timestamp: Date.now()
+        };
+        saveState();
+        updateHeaderStats();
+        renderSidebar();
+
+        solBox.classList.remove('hidden');
+        solBox.innerHTML = `
+          <div class="p-4 rounded-xl ${isCorrect ? 'bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800' : 'bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700'}">
+            <div class="text-xs font-bold ${isCorrect ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-700 dark:text-slate-200'} flex items-center gap-1.5 mb-1.5">
+              <i data-lucide="check-circle" class="w-4 h-4"></i> 原理からの詳細解説
+            </div>
+            <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">${prob.solution}</p>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="text-slate-500 font-medium">定着度を記録（復習キューに反映されます）：</span>
+            <div class="flex gap-1.5">
+              <button data-conf="perfect" class="conf-btn px-3 py-1.5 rounded-lg bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300 font-semibold hover:opacity-90">完璧に理解</button>
+              <button data-conf="unsure" class="conf-btn px-3 py-1.5 rounded-lg bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 font-semibold hover:opacity-90">少し不安</button>
+              <button data-conf="review" class="conf-btn px-3 py-1.5 rounded-lg bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300 font-semibold hover:opacity-90">要復習</button>
+            </div>
+          </div>
+        `;
+        solBox.querySelectorAll('.conf-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.solvedProblems[prob.id].confidence = btn.dataset.conf;
+            saveState();
+            showToast('定着度を保存しました', 'success');
+          });
+        });
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+        renderMath(solBox);
+      }
+
+      if (prob.type === 'choice') {
+        ansArea.innerHTML = `
+          <div class="space-y-2">
+            ${prob.options.map((opt, idx) => `
+              <button data-opt="${idx}" class="choice-opt-btn w-full text-left p-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-brand-500 hover:bg-brand-50/40 dark:hover:bg-brand-900/20 text-xs sm:text-sm transition flex items-center gap-3">
+                <span class="w-6 h-6 rounded-full bg-slate-100 dark:bg-slate-800 font-bold text-xs flex items-center justify-center shrink-0">${['A','B','C','D'][idx]}</span>
+                <span>${opt}</span>
+              </button>
+            `).join('')}
+          </div>
+          <div id="choiceFeedback" class="mt-3 hidden"></div>
+        `;
+        ansArea.querySelectorAll('.choice-opt-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = parseInt(btn.dataset.opt, 10);
+            const isCorrect = idx === prob.correct;
+            const fb = document.getElementById('choiceFeedback');
+            fb.classList.remove('hidden');
+            fb.className = `mt-3 p-3.5 rounded-xl text-xs sm:text-sm leading-relaxed ${isCorrect ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800' : 'bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-200 border border-rose-200 dark:border-rose-800'}`;
+            fb.innerHTML = `<span class="font-bold">${isCorrect ? '◎ 正解！' : '× 誤概念チェック：'}</span>${prob.optionFeedback ? prob.optionFeedback[idx] : ''}`;
+            renderMath(fb);
+            if (isCorrect) showSolution(true);
+          });
+        });
+      } else if (prob.type === 'numeric') {
+        ansArea.innerHTML = `
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="numericAnsInput" type="number" step="any" placeholder="数値を入力..." class="w-44 px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-mono outline-none focus:border-brand-500" />
+            <span class="text-sm font-mono text-slate-500">${prob.unit || ''}</span>
+            <button id="checkNumericBtn" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition">解答を判定</button>
+            <button id="showNumericSolBtn" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-semibold hover:bg-slate-200 transition">解説を見る</button>
+          </div>
+          <div id="numericFeedback" class="mt-2.5 hidden"></div>
+        `;
+        document.getElementById('checkNumericBtn').addEventListener('click', () => {
+          const val = parseFloat(document.getElementById('numericAnsInput').value);
+          const fb = document.getElementById('numericFeedback');
+          fb.classList.remove('hidden');
+          if (Number.isNaN(val)) {
+            fb.className = 'mt-2.5 p-3 rounded-xl text-xs bg-rose-50 text-rose-800 border border-rose-200';
+            fb.textContent = '数値を入力してください。';
+            return;
+          }
+          const isCorrect = Math.abs(val - prob.answer) <= (prob.tolerance || 0.05);
+          if (isCorrect) {
+            fb.className = 'mt-2.5 p-3 rounded-xl text-xs bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800 font-semibold';
+            fb.textContent = `◎ 正解です！（正解: ${prob.answer} ${prob.unit || ''}）`;
+            showSolution(true);
+          } else {
+            fb.className = 'mt-2.5 p-3 rounded-xl text-xs bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-200 border border-rose-200 dark:border-rose-800';
+            fb.textContent = `× 惜しい！（あなたの入力: ${val}） 糸口（ヒント）や単位・符号を再確認してみよう。`;
+          }
+        });
+        document.getElementById('showNumericSolBtn').addEventListener('click', () => showSolution(false));
+      } else if (prob.type === 'guided') {
+        function renderGuided() {
+          const st = prob.steps[guidedStep];
+          ansArea.innerHTML = `
+            <div class="space-y-3">
+              <div class="flex items-center justify-between text-xs text-slate-500">
+                <span class="font-bold text-brand-600 dark:text-brand-400">ステップ誘導 ${guidedStep + 1} / ${prob.steps.length}</span>
+                <div class="flex gap-1">
+                  ${prob.steps.map((_, i) => `<span class="w-6 h-1.5 rounded-full ${i <= guidedStep ? 'bg-brand-500' : 'bg-slate-200 dark:bg-slate-700'}"></span>`).join('')}
+                </div>
+              </div>
+              <div class="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100">${st.prompt}</div>
+              <div class="space-y-2">
+                ${st.options.map((o, idx) => `
+                  <button data-gopt="${idx}" class="guided-opt-btn w-full text-left p-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-brand-500 text-xs sm:text-sm transition">
+                    ${o}
+                  </button>
+                `).join('')}
+              </div>
+              <div id="guidedFeedback" class="hidden"></div>
+            </div>
+          `;
+          ansArea.querySelectorAll('.guided-opt-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const idx = parseInt(btn.dataset.gopt, 10);
+              const fb = document.getElementById('guidedFeedback');
+              fb.classList.remove('hidden');
+              if (idx === st.correct) {
+                fb.className = 'p-3 rounded-xl text-xs bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800';
+                fb.innerHTML = `${st.feedback} ${guidedStep < prob.steps.length - 1 ? '<button id="nextGuidedStepBtn" class="ml-2 px-2.5 py-1 rounded-md bg-emerald-600 text-white font-bold">次のステップへ →</button>' : ''}`;
+                renderMath(fb);
+                if (guidedStep < prob.steps.length - 1) {
+                  document.getElementById('nextGuidedStepBtn').addEventListener('click', () => {
+                    guidedStep++;
+                    renderGuided();
+                  });
+                } else if (!guidedDone) {
+                  guidedDone = true;
+                  showSolution(true);
+                }
+              } else {
+                fb.className = 'p-3 rounded-xl text-xs bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-200 border border-rose-200 dark:border-rose-800';
+                fb.textContent = 'もう一度、基礎の分解や条件式を確認してみよう！';
+              }
+            });
+          });
+          renderMath(ansArea);
+        }
+        renderGuided();
+      } else if (prob.type === 'diagram') {
+        const selected = new Set();
+        function drawSceneSvg() {
+          let bg = '';
+          if (prob.scene === 'incline') {
+            bg = '<polygon points="40,190 320,190 320,40" fill="rgba(148,163,184,0.2)" stroke="#64748b" stroke-width="2"/><rect x="164" y="88" width="32" height="32" transform="rotate(-28 180 105)" fill="#3b82f6" fill-opacity="0.25" stroke="#3b82f6" stroke-width="2"/>';
+          } else if (prob.scene === 'circular') {
+            bg = '<line x1="120" y1="20" x2="240" y2="20" stroke="#64748b" stroke-width="3"/><line x1="120" y1="20" x2="180" y2="130" stroke="#94a3b8" stroke-width="2"/><ellipse cx="180" cy="130" rx="70" ry="18" fill="none" stroke="#64748b" stroke-dasharray="4 4"/><circle cx="180" cy="130" r="10" fill="#3b82f6"/>';
+          } else if (prob.scene === 'lorentz') {
+            let crosses = '';
+            for (let x = 50; x <= 310; x += 50) for (let y = 35; y <= 185; y += 50) crosses += `<text x="${x}" y="${y}" fill="rgba(148,163,184,0.4)" font-size="14">⊗</text>`;
+            bg = crosses + '<circle cx="180" cy="110" r="10" fill="#a855f7"/><text x="172" y="114" fill="white" font-size="11" font-weight="bold">e⁻</text><line x1="115" y1="110" x2="165" y2="110" stroke="#38bdf8" stroke-width="2" stroke-dasharray="3 3"/><text x="115" y="102" fill="#38bdf8" font-size="11">v →</text>';
+          } else {
+            let crosses = '';
+            for (let x = 160; x <= 320; x += 40) for (let y = 35; y <= 185; y += 50) crosses += `<text x="${x}" y="${y}" fill="rgba(148,163,184,0.4)" font-size="14">⊗</text>`;
+            bg = crosses + '<rect x="110" y="65" width="90" height="90" fill="rgba(59,130,246,0.12)" stroke="#3b82f6" stroke-width="2.5"/><text x="220" y="115" fill="#38bdf8" font-size="12">→ v (進入中)</text>';
+          }
+          const vecs = prob.vectors.map(v => {
+            const active = selected.has(v.id);
+            return `<g class="diag-svg-vec cursor-pointer" data-vid="${v.id}" opacity="${active ? '1' : '0.32'}">
+              <line x1="${v.x1}" y1="${v.y1}" x2="${v.x2}" y2="${v.y2}" stroke="${v.color}" stroke-width="${active ? '4' : '2.5'}" marker-end="url(#arrow-${v.id})"/>
+            </g>`;
+          }).join('');
+          const defs = prob.vectors.map(v => `<marker id="arrow-${v.id}" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="${v.color}"/></marker>`).join('');
+          return `<svg viewBox="0 0 360 215" class="w-full max-w-md mx-auto rounded-xl bg-slate-950 border border-slate-800"><defs>${defs}</defs>${bg}${vecs}</svg>`;
+        }
+
+        function renderDiagramUI() {
+          ansArea.innerHTML = `
+            <div class="space-y-3">
+              <div>${drawSceneSvg()}</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                ${prob.vectors.map(v => {
+                  const active = selected.has(v.id);
+                  return `<button data-vid="${v.id}" class="diag-toggle-btn p-2.5 rounded-xl border text-left text-xs font-semibold transition flex items-center gap-2 ${active ? 'bg-brand-50 dark:bg-brand-900/30 border-brand-500 text-brand-700 dark:text-brand-200' : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'}">
+                    <span class="w-3 h-3 rounded-full shrink-0" style="background:${v.color}"></span>
+                    <span class="flex-1">${v.label}</span>
+                    <span>${active ? '✓' : ''}</span>
+                  </button>`;
+                }).join('')}
+              </div>
+              <button id="checkDiagBtn" class="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition">作図を判定する</button>
+              <div id="diagFeedback" class="hidden"></div>
+            </div>
+          `;
+          ansArea.querySelectorAll('.diag-toggle-btn, .diag-svg-vec').forEach(el => {
+            el.addEventListener('click', () => {
+              const id = el.dataset.vid;
+              if (selected.has(id)) selected.delete(id); else selected.add(id);
+              renderDiagramUI();
+            });
+          });
+          document.getElementById('checkDiagBtn').addEventListener('click', () => {
+            const fb = document.getElementById('diagFeedback');
+            fb.classList.remove('hidden');
+            const selArr = Array.from(selected).sort();
+            const corArr = [...prob.correctIds].sort();
+            const isCorrect = selArr.length === corArr.length && selArr.every((v, i) => v === corArr[i]);
+            if (isCorrect) {
+              fb.className = 'p-3.5 rounded-xl text-xs bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800 font-semibold';
+              fb.textContent = '◎ 完璧な作図です！余計な力や見かけの力を混ぜずに本質を捉えました。';
+              showSolution(true);
+            } else {
+              let msg = '× 過不足があります：';
+              const extraWrong = selArr.filter(id => !corArr.includes(id));
+              if (extraWrong.length > 0 && prob.trapFeedback && prob.trapFeedback[extraWrong[0]]) {
+                msg += prob.trapFeedback[extraWrong[0]];
+              } else {
+                msg += `正しい要素数は ${corArr.length} 個です（現在 ${selArr.length} 個選択中）。ヒントも確認してみよう。`;
+              }
+              fb.className = 'p-3.5 rounded-xl text-xs bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-200 border border-rose-200 dark:border-rose-800 leading-relaxed';
+              fb.innerHTML = msg;
+              renderMath(fb);
+            }
+          });
+          renderMath(ansArea);
+        }
+        renderDiagramUI();
+      } else if (prob.type === 'symbolic') {
+        ansArea.innerHTML = `
+          <div class="space-y-2">
+            ${prob.options.map((opt, idx) => `
+              <button data-sopt="${idx}" class="sym-opt-btn w-full text-left p-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-brand-500 text-xs sm:text-sm transition flex items-center gap-3">
+                <span class="w-6 h-6 rounded-full bg-slate-100 dark:bg-slate-800 font-bold text-xs flex items-center justify-center shrink-0">${['A','B','C','D'][idx]}</span>
+                <span>${opt}</span>
+              </button>
+            `).join('')}
+          </div>
+          <div id="symFeedback" class="mt-3 hidden space-y-2"></div>
+        `;
+        ansArea.querySelectorAll('.sym-opt-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = parseInt(btn.dataset.sopt, 10);
+            const isCorrect = idx === prob.correct;
+            const fb = document.getElementById('symFeedback');
+            fb.classList.remove('hidden');
+            fb.innerHTML = `
+              <div class="p-3 rounded-xl text-xs font-semibold ${isCorrect ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 border border-emerald-200' : 'bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-200 border border-rose-200'}">
+                ${isCorrect ? '◎ 正解！次元・極限の検算も見事です。' : '× 不正解。下の「次元チェック」と「極限チェック」で絞り込んでみよう！'}
+              </div>
+              <div class="p-3 rounded-xl text-xs bg-indigo-50 dark:bg-indigo-950/30 text-indigo-900 dark:text-indigo-200 border border-indigo-200 dark:border-indigo-800/60">
+                <span class="font-bold">【次元チェック】</span>${prob.dimensionCheck}
+              </div>
+              <div class="p-3 rounded-xl text-xs bg-teal-50 dark:bg-teal-950/30 text-teal-900 dark:text-teal-200 border border-teal-200 dark:border-teal-800/60">
+                <span class="font-bold">【極限チェック】</span>${prob.limitCheck}
+              </div>
+            `;
+            renderMath(fb);
+            if (isCorrect) showSolution(true);
+          });
+        });
+      }
+    }
+
+    // =========================================================================
+    // 8. INTERACTIVE PHYSICS SIMULATOR LAB (5 REAL-TIME CANVAS SIMULATIONS)
+    // =========================================================================
+    let activeAnimFrame = null;
+
+    function stopActiveSim() {
+      if (activeAnimFrame !== null) {
+        cancelAnimationFrame(activeAnimFrame);
+        activeAnimFrame = null;
+      }
+    }
+
+    function renderSimulatorView(container) {
+      stopActiveSim();
+      const sims = [
+        { id: 'mechanics', label: '1. 力学：斜方投射＆エネルギー', icon: 'trending-up' },
+        { id: 'thermo', label: '2. 熱力学：気体変化＆P-V図', icon: 'thermometer' },
+        { id: 'waves', label: '3. 波動：定常波＆ドップラー効果', icon: 'waves' },
+        { id: 'em', label: '4. 電磁気：ローレンツ力円運動', icon: 'magnet' },
+        { id: 'atomic', label: '5. 原子：光電効果シミュレーター', icon: 'atom' }
+      ];
+
+      container.innerHTML = `
+        <div class="max-w-5xl mx-auto space-y-4">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <h1 class="text-lg font-extrabold flex items-center gap-2">
+                  <i data-lucide="activity" class="w-5 h-5 text-brand-500"></i> インタラクティブ物理ラボ（PhET型実験室）
+                </h1>
+                <p class="text-xs text-slate-500 dark:text-slate-400">パラメータをリアルタイムに動かし、数式と物理現象のつながりを直感で掴もう。</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${sims.map(s => `
+                <button data-sim="${s.id}" class="sim-tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 ${state.activeSimId === s.id ? 'bg-brand-600 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200'}">
+                  <i data-lucide="${s.icon}" class="w-3.5 h-3.5"></i> ${s.label}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div id="simLabStage" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm"></div>
+        </div>
+      `;
+
+      container.querySelectorAll('.sim-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeSimId = btn.dataset.sim;
+          saveState();
+          renderSimulatorView(container);
+        });
+      });
+
+      const stage = document.getElementById('simLabStage');
+      if (state.activeSimId === 'mechanics') mountMechanicsSim(stage);
+      else if (state.activeSimId === 'thermo') mountThermoSim(stage);
+      else if (state.activeSimId === 'waves') mountWavesSim(stage);
+      else if (state.activeSimId === 'em') mountEmSim(stage);
+      else mountAtomicSim(stage);
+
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+      renderMath(stage);
+    }
+
+    // --- SIM 1: MECHANICS (Projectile Motion + Vectors + Energy Bars) ---
+    function mountMechanicsSim(stage) {
+      stage.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <div class="lg:col-span-2 space-y-3">
+            <canvas id="mechCanvas" class="sim-canvas w-full h-72 sm:h-80 rounded-xl bg-slate-950 border border-slate-800"></canvas>
+            <div class="grid grid-cols-3 gap-2 text-center text-xs">
+              <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800"><div class="text-slate-400">時刻 t</div><div id="mTime" class="font-mono font-bold text-sm">0.00 s</div></div>
+              <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800"><div class="text-slate-400">最高点 H</div><div id="mMaxH" class="font-mono font-bold text-sm text-blue-500">0.0 m</div></div>
+              <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800"><div class="text-slate-400">到達距離 L</div><div id="mRange" class="font-mono font-bold text-sm text-emerald-500">0.0 m</div></div>
+            </div>
+          </div>
+          <div class="space-y-4 text-xs">
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 space-y-3">
+              <div>
+                <div class="flex justify-between font-semibold mb-1"><span>初速度 $v_0$</span><span id="mv0Val" class="font-mono">25 m/s</span></div>
+                <input id="mv0" type="range" min="10" max="40" value="25" class="w-full accent-brand-600" />
+              </div>
+              <div>
+                <div class="flex justify-between font-semibold mb-1"><span>発射角 $\\theta$</span><span id="mAngVal" class="font-mono">45°</span></div>
+                <input id="mAng" type="range" min="15" max="80" value="45" class="w-full accent-brand-600" />
+              </div>
+              <div>
+                <div class="flex justify-between font-semibold mb-1"><span>重力加速度 $g$</span><span id="mgVal" class="font-mono">9.8 m/s²</span></div>
+                <input id="mg" type="range" min="1.6" max="15" step="0.2" value="9.8" class="w-full accent-brand-600" />
+              </div>
+              <div class="flex gap-2 pt-1">
+                <button id="mLaunchBtn" class="flex-1 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white font-bold">発射 / リセット</button>
+              </div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800/60 text-blue-900 dark:text-blue-200 leading-relaxed">
+              <div class="font-bold mb-1">入試のポイント</div>
+              緑の矢印は水平速度 $v_x$（常に一定！）、赤の矢印は鉛直速度 $v_y$（最高点で0）を表します。角度 $45^\\circ$ で水平到達距離が最大になるのを確かめよう！
+            </div>
+          </div>
+        </div>
+      `;
+
+      const canvas = document.getElementById('mechCanvas');
+      const ctx = canvas.getContext('2d');
+      let t = 0, running = true, trail = [];
+
+      function getParams() {
+        return {
+          v0: parseFloat(document.getElementById('mv0').value),
+          ang: parseFloat(document.getElementById('mAng').value) * Math.PI / 180,
+          g: parseFloat(document.getElementById('mg').value)
+        };
+      }
+
+      function updateLabels() {
+        document.getElementById('mv0Val').textContent = `${document.getElementById('mv0').value} m/s`;
+        document.getElementById('mAngVal').textContent = `${document.getElementById('mAng').value}°`;
+        document.getElementById('mgVal').textContent = `${document.getElementById('mg').value} m/s²`;
+        const { v0, ang, g } = getParams();
+        const vy0 = v0 * Math.sin(ang);
+        const vx0 = v0 * Math.cos(ang);
+        const H = (vy0 * vy0) / (2 * g);
+        const T = (2 * vy0) / g;
+        const L = vx0 * T;
+        document.getElementById('mMaxH').textContent = `${H.toFixed(1)} m`;
+        document.getElementById('mRange').textContent = `${L.toFixed(1)} m`;
+      }
+
+      function resetSim() {
+        t = 0; trail = []; running = true; updateLabels();
+      }
+
+      ['mv0', 'mAng', 'mg'].forEach(id => document.getElementById(id).addEventListener('input', resetSim));
+      document.getElementById('mLaunchBtn').addEventListener('click', resetSim);
+      updateLabels();
+
+      function draw() {
+        const w = canvas.clientWidth, h = canvas.clientHeight;
+        if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+        ctx.clearRect(0, 0, w, h);
+
+        const { v0, ang, g } = getParams();
+        const vx = v0 * Math.cos(ang);
+        const vy0 = v0 * Math.sin(ang);
+        const T = (2 * vy0) / g;
+
+        if (running) {
+          t += 0.025;
+          if (t >= T) { t = T; running = false; }
+        }
+
+        const x = vx * t;
+        const y = Math.max(0, vy0 * t - 0.5 * g * t * t);
+        const vy = vy0 - g * t;
+
+        const scale = Math.min((w - 60) / 140, (h - 50) / 70);
+        const ox = 30, oy = h - 30;
+
+        // Ground & grid
+        ctx.strokeStyle = '#334155'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(0, oy); ctx.lineTo(w, oy); ctx.stroke();
+
+        const px = ox + x * scale;
+        const py = oy - y * scale;
+        if (running || trail.length === 0) trail.push({ px, py });
+
+        // Trail
+        ctx.strokeStyle = '#60a5fa'; ctx.lineWidth = 2;
+        ctx.beginPath();
+        trail.forEach((pt, i) => i === 0 ? ctx.moveTo(pt.px, pt.py) : ctx.lineTo(pt.px, pt.py));
+        ctx.stroke();
+
+        // Ball
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath(); ctx.arc(px, py, 7, 0, Math.PI * 2); ctx.fill();
+
+        // Velocity vectors
+        ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + vx * 1.5, py); ctx.stroke();
+        ctx.strokeStyle = '#fb7185';
+        ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, py - vy * 1.5); ctx.stroke();
+
+        // Energy Bars top-right
+        const E_total = 0.5 * v0 * v0;
+        const KE = 0.5 * (vx * vx + vy * vy);
+        const PE = g * y;
+        const barH = 60;
+        ctx.fillStyle = 'rgba(15,23,42,0.7)'; ctx.fillRect(w - 110, 12, 98, 86);
+        ctx.fillStyle = '#94a3b8'; ctx.font = '10px sans-serif'; ctx.fillText('エネルギー保存', w - 102, 26);
+        ctx.fillStyle = '#34d399'; ctx.fillRect(w - 95, 34 + barH * (1 - KE / E_total), 22, barH * (KE / E_total));
+        ctx.fillStyle = '#60a5fa'; ctx.fillRect(w - 60, 34 + barH * (1 - PE / E_total), 22, barH * (PE / E_total));
+        ctx.fillStyle = '#cbd5e1'; ctx.fillText('K', w - 88, 92); ctx.fillText('U', w - 53, 92);
+
+        document.getElementById('mTime').textContent = `${t.toFixed(2)} s`;
+        activeAnimFrame = requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    // --- SIM 2: THERMODYNAMICS (Gas Piston & P-V Diagram) ---
+    function mountThermoSim(stage) {
+      stage.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <div class="lg:col-span-2 space-y-3">
+            <canvas id="thermoCanvas" class="sim-canvas w-full h-72 sm:h-80 rounded-xl bg-slate-950 border border-slate-800"></canvas>
+            <div class="grid grid-cols-3 gap-2 text-center text-xs">
+              <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800"><div class="text-slate-400">温度 T</div><div id="tTemp" class="font-mono font-bold text-sm text-orange-500">300 K</div></div>
+              <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800"><div class="text-slate-400">圧力 P</div><div id="tPres" class="font-mono font-bold text-sm text-blue-500">1.00 atm</div></div>
+              <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800"><div class="text-slate-400">体積 V</div><div id="tVol" class="font-mono font-bold text-sm text-emerald-500">1.00 V₀</div></div>
+            </div>
+          </div>
+          <div class="space-y-4 text-xs">
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 space-y-3">
+              <div>
+                <div class="font-semibold mb-1.5">状態変化モード</div>
+                <select id="tMode" class="w-full p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-semibold">
+                  <option value="isothermal">等温変化 (PV = 一定)</option>
+                  <option value="isobaric">定圧変化 (V/T = 一定)</option>
+                  <option value="isochoric">定積変化 (P/T = 一定)</option>
+                </select>
+              </div>
+              <div>
+                <div class="flex justify-between font-semibold mb-1"><span>操作パラメータ</span><span id="tParamVal" class="font-mono">1.00</span></div>
+                <input id="tParam" type="range" min="0.5" max="2.0" step="0.05" value="1.0" class="w-full accent-orange-500" />
+              </div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-orange-50 dark:bg-orange-950/30 border border-orange-200 dark:border-orange-800/60 text-orange-900 dark:text-orange-200 leading-relaxed">
+              <div class="font-bold mb-1">入試のポイント</div>
+              温度 $T$ が上がると気体分子の動く速さが速くなり、体積 $V$ が増えるとピストンが右に押されて「外部への仕事 $W > 0$」を行います。
+            </div>
+          </div>
+        </div>
+      `;
+
+      const canvas = document.getElementById('thermoCanvas');
+      const ctx = canvas.getContext('2d');
+      const particles = Array.from({ length: 28 }, () => ({
+        x: Math.random() * 0.8 + 0.1,
+        y: Math.random() * 0.8 + 0.1,
+        vx: (Math.random() - 0.5) * 0.02,
+        vy: (Math.random() - 0.5) * 0.02
+      }));
+
+      function draw() {
+        const w = canvas.clientWidth, h = canvas.clientHeight;
+        if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+        ctx.clearRect(0, 0, w, h);
+
+        const mode = document.getElementById('tMode').value;
+        const val = parseFloat(document.getElementById('tParam').value);
+        document.getElementById('tParamVal').textContent = val.toFixed(2);
+
+        let T = 300, P = 1.0, V = 1.0;
+        if (mode === 'isothermal') { V = val; P = 1.0 / V; T = 300; }
+        else if (mode === 'isobaric') { T = 300 * val; V = val; P = 1.0; }
+        else { T = 300 * val; P = val; V = 1.0; }
+
+        document.getElementById('tTemp').textContent = `${Math.round(T)} K`;
+        document.getElementById('tPres').textContent = `${P.toFixed(2)} atm`;
+        document.getElementById('tVol').textContent = `${V.toFixed(2)} V₀`;
+
+        // Left: Cylinder
+        const cylX = 24, cylY = 36, maxCylW = w * 0.45, cylH = h - 72;
+        const pistonX = cylX + maxCylW * (V / 2.2);
+
+        ctx.strokeStyle = '#64748b'; ctx.lineWidth = 3;
+        ctx.strokeRect(cylX, cylY, maxCylW, cylH);
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillRect(pistonX, cylY, 12, cylH);
+
+        const speedFactor = Math.sqrt(T / 300);
+        ctx.fillStyle = T > 350 ? '#fb923c' : T < 260 ? '#38bdf8' : '#facc15';
+        particles.forEach(pt => {
+          pt.x += pt.vx * speedFactor;
+          pt.y += pt.vy * speedFactor;
+          if (pt.x < 0.03) { pt.x = 0.03; pt.vx *= -1; }
+          if (pt.x > 0.97) { pt.x = 0.97; pt.vx *= -1; }
+          if (pt.y < 0.05) { pt.y = 0.05; pt.vy *= -1; }
+          if (pt.y > 0.95) { pt.y = 0.95; pt.vy *= -1; }
+          const px = cylX + 6 + pt.x * (pistonX - cylX - 12);
+          const py = cylY + 6 + pt.y * (cylH - 12);
+          ctx.beginPath(); ctx.arc(px, py, 3.5, 0, Math.PI * 2); ctx.fill();
+        });
+
+        // Right: P-V Graph
+        const gx = w * 0.56, gy = h - 42, gw = w * 0.38, gh = h - 80;
+        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(gx, gy - gh); ctx.lineTo(gx, gy); ctx.lineTo(gx + gw, gy); ctx.stroke();
+        ctx.fillStyle = '#94a3b8'; ctx.font = '11px sans-serif';
+        ctx.fillText('P', gx - 14, gy - gh + 8); ctx.fillText('V', gx + gw - 6, gy + 14);
+
+        // Isotherm reference curve
+        ctx.strokeStyle = 'rgba(251, 146, 60, 0.35)'; ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        for (let v = 0.45; v <= 2.1; v += 0.05) {
+          const px = gx + (v / 2.2) * gw;
+          const py = gy - ((1 / v) / 2.2) * gh;
+          v === 0.45 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Current State Dot
+        const dotX = gx + (V / 2.2) * gw;
+        const dotY = gy - (P / 2.2) * gh;
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath(); ctx.arc(dotX, dotY, 6, 0, Math.PI * 2); ctx.fill();
+
+        activeAnimFrame = requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    // --- SIM 3: WAVES (Standing Wave Superposition & Doppler) ---
+    function mountWavesSim(stage) {
+      stage.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <div class="lg:col-span-2 space-y-3">
+            <canvas id="waveCanvas" class="sim-canvas w-full h-72 sm:h-80 rounded-xl bg-slate-950 border border-slate-800"></canvas>
+          </div>
+          <div class="space-y-4 text-xs">
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 space-y-3">
+              <div>
+                <div class="font-semibold mb-1.5">実験モード</div>
+                <select id="wMode" class="w-full p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-semibold">
+                  <option value="standing">定常波の生成（左右進行波の合成）</option>
+                  <option value="doppler">ドップラー効果（音源の移動）</option>
+                </select>
+              </div>
+              <div>
+                <div class="flex justify-between font-semibold mb-1"><span>振動数 / 音源速度</span><span id="wParamVal" class="font-mono">2.0</span></div>
+                <input id="wParam" type="range" min="1" max="5" step="0.2" value="2" class="w-full accent-teal-500" />
+              </div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-teal-50 dark:bg-teal-950/30 border border-teal-200 dark:border-teal-800/60 text-teal-900 dark:text-teal-200 leading-relaxed">
+              <div class="font-bold mb-1">入試のポイント</div>
+              定常波では、右に進む波（青）と左に進む波（緑）が重なり、まったく動かない「節」と大きく振動する「腹（白）」が交互に現れます。
+            </div>
+          </div>
+        </div>
+      `;
+
+      const canvas = document.getElementById('waveCanvas');
+      const ctx = canvas.getContext('2d');
+      let t = 0, circles = [], srcX = 0.2;
+
+      function draw() {
+        const w = canvas.clientWidth, h = canvas.clientHeight;
+        if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+        ctx.clearRect(0, 0, w, h);
+
+        const mode = document.getElementById('wMode').value;
+        const p = parseFloat(document.getElementById('wParam').value);
+        document.getElementById('wParamVal').textContent = mode === 'standing' ? `振動数 ${p.toFixed(1)}` : `音源速度 ${(p * 0.12).toFixed(2)} V`;
+        t += 0.04;
+
+        if (mode === 'standing') {
+          const mid = h / 2, amp = h * 0.18, k = p * 0.02;
+          ctx.strokeStyle = '#334155'; ctx.beginPath(); ctx.moveTo(0, mid); ctx.lineTo(w, mid); ctx.stroke();
+
+          // Right-going wave
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)'; ctx.lineWidth = 1.5; ctx.beginPath();
+          for (let x = 0; x <= w; x += 4) {
+            const y = mid - amp * Math.sin(k * x - t * 2);
+            x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+
+          // Left-going wave
+          ctx.strokeStyle = 'rgba(52, 211, 153, 0.55)'; ctx.beginPath();
+          for (let x = 0; x <= w; x += 4) {
+            const y = mid - amp * Math.sin(k * x + t * 2);
+            x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+
+          // Standing wave
+          ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 3; ctx.beginPath();
+          for (let x = 0; x <= w; x += 4) {
+            const y = mid - amp * (Math.sin(k * x - t * 2) + Math.sin(k * x + t * 2));
+            x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        } else {
+          const speed = p * 0.0022;
+          srcX += speed;
+          if (srcX > 0.9) { srcX = 0.1; circles = []; }
+          if (Math.floor(t * 25) % 6 === 0) circles.push({ x: srcX * w, y: h / 2, r: 2 });
+
+          ctx.strokeStyle = 'rgba(45, 212, 191, 0.6)'; ctx.lineWidth = 1.5;
+          circles = circles.filter(c => c.r < w);
+          circles.forEach(c => {
+            c.r += 2.2;
+            ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2); ctx.stroke();
+          });
+          ctx.fillStyle = '#fb7185';
+          ctx.beginPath(); ctx.arc(srcX * w, h / 2, 7, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#cbd5e1'; ctx.font = '11px sans-serif';
+          ctx.fillText('進行方向前方は波長が縮む（高音）→', 16, 24);
+        }
+        activeAnimFrame = requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    // --- SIM 4: ELECTROMAGNETISM (Lorentz Force Cyclotron Motion) ---
+    function mountEmSim(stage) {
+      stage.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <div class="lg:col-span-2 space-y-3">
+            <canvas id="emCanvas" class="sim-canvas w-full h-72 sm:h-80 rounded-xl bg-slate-950 border border-slate-800"></canvas>
+            <div class="grid grid-cols-2 gap-2 text-center text-xs">
+              <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800"><div class="text-slate-400">回転半径 r = mv / qB</div><div id="emRadius" class="font-mono font-bold text-sm text-purple-500">1.00</div></div>
+              <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800"><div class="text-slate-400">周期 T = 2πm / qB</div><div id="emPeriod" class="font-mono font-bold text-sm text-blue-500">速度 v によらず一定！</div></div>
+            </div>
+          </div>
+          <div class="space-y-4 text-xs">
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 space-y-3">
+              <div>
+                <div class="flex justify-between font-semibold mb-1"><span>磁束密度 $B$</span><span id="emBVal" class="font-mono">2.0 T</span></div>
+                <input id="emB" type="range" min="1" max="4" step="0.2" value="2" class="w-full accent-purple-500" />
+              </div>
+              <div>
+                <div class="flex justify-between font-semibold mb-1"><span>粒子の速さ $v$</span><span id="emVVal" class="font-mono">2.0</span></div>
+                <input id="emV" type="range" min="1" max="4" step="0.2" value="2" class="w-full accent-purple-500" />
+              </div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-purple-50 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800/60 text-purple-900 dark:text-purple-200 leading-relaxed">
+              <div class="font-bold mb-1">入試のポイント</div>
+              ローレンツ力は常に速度と垂直なので<strong>仕事をせず、速さは変わりません</strong>。磁場 $B$ を強くすると半径 $r$ は小さく、速さ $v$ を大きくすると半径 $r$ は大きくなります。
+            </div>
+          </div>
+        </div>
+      `;
+
+      const canvas = document.getElementById('emCanvas');
+      const ctx = canvas.getContext('2d');
+      let angle = 0;
+
+      function draw() {
+        const w = canvas.clientWidth, h = canvas.clientHeight;
+        if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+        ctx.clearRect(0, 0, w, h);
+
+        const B = parseFloat(document.getElementById('emB').value);
+        const v = parseFloat(document.getElementById('emV').value);
+        document.getElementById('emBVal').textContent = `${B.toFixed(1)} T`;
+        document.getElementById('emVVal').textContent = `${v.toFixed(1)}`;
+        document.getElementById('emRadius').textContent = `${(v / B).toFixed(2)} r₀`;
+
+        // Magnetic field crosses
+        ctx.fillStyle = 'rgba(148,163,184,0.25)'; ctx.font = '14px sans-serif';
+        for (let x = 25; x < w; x += 45) {
+          for (let y = 25; y < h; y += 45) ctx.fillText('×', x, y);
+        }
+
+        const r = Math.min(h * 0.4, 55 * (v / B));
+        const cx = w / 2, cy = h / 2;
+        angle += 0.025 * B;
+
+        ctx.strokeStyle = 'rgba(192, 132, 252, 0.45)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+
+        const px = cx + r * Math.cos(angle);
+        const py = cy + r * Math.sin(angle);
+        ctx.fillStyle = '#c084fc';
+        ctx.beginPath(); ctx.arc(px, py, 8, 0, Math.PI * 2); ctx.fill();
+
+        // Force toward center
+        ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + (cx - px) * 0.45, py + (cy - py) * 0.45); ctx.stroke();
+
+        activeAnimFrame = requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    // --- SIM 5: ATOMIC (Photoelectric Effect) ---
+    function mountAtomicSim(stage) {
+      stage.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <div class="lg:col-span-2 space-y-3">
+            <canvas id="atomCanvas" class="sim-canvas w-full h-72 sm:h-80 rounded-xl bg-slate-950 border border-slate-800"></canvas>
+            <div class="grid grid-cols-2 gap-2 text-center text-xs">
+              <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800"><div class="text-slate-400">光子エネルギー hν</div><div id="aPhotonE" class="font-mono font-bold text-sm text-purple-400">3.0 eV</div></div>
+              <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800"><div class="text-slate-400">電子の最大運動エネルギー K</div><div id="aElecK" class="font-mono font-bold text-sm text-emerald-500">0.7 eV</div></div>
+            </div>
+          </div>
+          <div class="space-y-4 text-xs">
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 space-y-3">
+              <div>
+                <div class="flex justify-between font-semibold mb-1"><span>照射光のエネルギー $h\\nu$</span><span id="aFreqVal" class="font-mono">3.0 eV</span></div>
+                <input id="aFreq" type="range" min="1.5" max="5.0" step="0.1" value="3.0" class="w-full accent-rose-500" />
+              </div>
+              <div>
+                <div class="flex justify-between font-semibold mb-1"><span>金属の仕事関数 $W$</span><span id="aWorkVal" class="font-mono">2.3 eV</span></div>
+                <input id="aWork" type="range" min="1.8" max="4.5" step="0.1" value="2.3" class="w-full accent-rose-500" />
+              </div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/60 text-rose-900 dark:text-rose-200 leading-relaxed">
+              <div class="font-bold mb-1">入試のポイント</div>
+              $h\\nu < W$ のとき、いくら強い光を当てても光電子は<strong>1個も飛び出しません</strong>！エネルギーを上げて $h\\nu > W$ にした瞬間、電子が飛び出します。
+            </div>
+          </div>
+        </div>
+      `;
+
+      const canvas = document.getElementById('atomCanvas');
+      const ctx = canvas.getContext('2d');
+      let electrons = [];
+      let tick = 0;
+
+      function draw() {
+        const w = canvas.clientWidth, h = canvas.clientHeight;
+        if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+        ctx.clearRect(0, 0, w, h);
+
+        const hv = parseFloat(document.getElementById('aFreq').value);
+        const W = parseFloat(document.getElementById('aWork').value);
+        const K = Math.max(0, hv - W);
+
+        document.getElementById('aFreqVal').textContent = `${hv.toFixed(1)} eV`;
+        document.getElementById('aWorkVal').textContent = `${W.toFixed(1)} eV`;
+        document.getElementById('aPhotonE').textContent = `${hv.toFixed(1)} eV`;
+        document.getElementById('aElecK').textContent = K > 0 ? `${K.toFixed(1)} eV (放出!)` : '0.0 eV (飛び出さない)';
+
+        // Metal plate
+        ctx.fillStyle = '#475569';
+        ctx.fillRect(40, 40, 24, h - 80);
+
+        // Incoming light beam color based on energy
+        const hue = Math.max(0, Math.min(280, (hv - 1.5) * 80));
+        ctx.strokeStyle = `hsla(${hue}, 90%, 60%, 0.7)`;
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(w * 0.4, 20); ctx.lineTo(64, h / 2); ctx.stroke();
+
+        tick++;
+        if (K > 0 && tick % 18 === 0) {
+          electrons.push({ x: 64, y: 60 + Math.random() * (h - 120), vx: 1.5 + K * 1.4 });
+        }
+
+        ctx.fillStyle = '#38bdf8';
+        electrons = electrons.filter(e => e.x < w);
+        electrons.forEach(e => {
+          e.x += e.vx;
+          ctx.beginPath(); ctx.arc(e.x, e.y, 4.5, 0, Math.PI * 2); ctx.fill();
+        });
+
+        activeAnimFrame = requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    // =========================================================================
+    // 9. FORMULA REFERENCE VIEW
+    // =========================================================================
+    function renderFormulasView(container) {
+      let filterField = 'all';
+      function renderList() {
+        const q = (document.getElementById('formulaSearchInput')?.value || '').trim().toLowerCase();
+        const items = [];
+        UNITS.forEach(u => {
+          if (filterField !== 'all' && u.field !== filterField) return;
+          u.formulas.forEach(f => {
+            if (!q || f.name.toLowerCase().includes(q) || f.deriv.toLowerCase().includes(q) || u.title.toLowerCase().includes(q)) {
+              items.push({ unit: u, formula: f });
+            }
+          });
+        });
+
+        const grid = document.getElementById('formulaGrid');
+        grid.innerHTML = items.map(({ unit, formula }) => {
+          const field = FIELDS.find(f => f.id === unit.field);
+          const cls = getFieldColorClasses(field.color);
+          return `
+            <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${cls.badge}">${field.short}</span>
+                  <span class="text-[11px] text-slate-400">単元${unit.number}</span>
+                </div>
+                <div class="text-sm font-bold text-slate-800 dark:text-slate-100">${formula.name}</div>
+                <div class="my-2.5 p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 text-center overflow-x-auto">$$${formula.tex}$$</div>
+                <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">${formula.deriv}</p>
+              </div>
+              <button data-jump-unit="${unit.id}" class="mt-3 text-left text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline">
+                単元講義・演習へ →
+              </button>
+            </div>
+          `;
+        }).join('') || `<div class="col-span-full text-center py-8 text-sm text-slate-400">該当する公式がありません</div>`;
+
+        grid.querySelectorAll('[data-jump-unit]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.activeUnitId = btn.dataset.jumpUnit;
+            state.view = 'study';
+            state.studyTab = 'lecture';
+            saveState();
+            renderApp();
+          });
+        });
+        renderMath(grid);
+      }
+
+      container.innerHTML = `
+        <div class="max-w-5xl mx-auto space-y-4">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+            <h1 class="text-lg font-extrabold flex items-center gap-2">
+              <i data-lucide="sigma" class="w-5 h-5 text-brand-500"></i> 導出ルート付き・受験物理 公式辞典
+            </h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">すべての公式を「どこから導かれるか」とセットで整理しています。</p>
+            <div class="mt-4 flex flex-wrap gap-2 items-center">
+              <input id="formulaSearchInput" type="text" placeholder="公式名・キーワードで検索..." class="flex-1 min-w-[200px] px-3.5 py-2 text-xs rounded-xl bg-slate-100 dark:bg-slate-800 outline-none focus:ring-2 focus:ring-brand-500" />
+              <div class="flex flex-wrap gap-1">
+                <button data-ffield="all" class="ff-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-600 text-white">すべて</button>
+                ${FIELDS.map(f => `<button data-ffield="${f.id}" class="ff-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${f.short}</button>`).join('')}
+              </div>
+            </div>
+          </div>
+          <div id="formulaGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+      `;
+
+      document.getElementById('formulaSearchInput').addEventListener('input', renderList);
+      container.querySelectorAll('.ff-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          filterField = btn.dataset.ffield;
+          container.querySelectorAll('.ff-btn').forEach(b => {
+            b.className = b === btn
+              ? 'ff-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-600 text-white'
+              : 'ff-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+          });
+          renderList();
+        });
+      });
+      renderList();
+    }
+
+    // =========================================================================
+    // 10. REVIEW & MINI MOCK EXAM VIEW
+    // =========================================================================
+    function renderReviewView(container) {
+      const reviewQueue = [];
+      const allProbs = [];
+      UNITS.forEach(u => u.problems.forEach((p, idx) => {
+        allProbs.push({ unit: u, problem: p, idx });
+        const rec = state.solvedProblems[p.id];
+        if (rec && (!rec.correct || rec.confidence === 'review' || rec.confidence === 'unsure')) {
+          reviewQueue.push({ unit: u, problem: p, idx, rec });
+        }
+      }));
+
+      container.innerHTML = `
+        <div class="max-w-4xl mx-auto space-y-5">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h1 class="text-lg font-extrabold flex items-center gap-2">
+                <i data-lucide="target" class="w-5 h-5 text-rose-500"></i> 弱点克服・復習キュー ＆ ミニ模試
+              </h1>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">間違えた問題や「不安」と記録した問題を集中攻略しよう。</p>
+            </div>
+            <button id="startRandomQuizBtn" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow flex items-center gap-1.5">
+              <i data-lucide="shuffle" class="w-4 h-4"></i> 全範囲ランダム5問テスト
+            </button>
+          </div>
+
+          <div id="randomQuizContainer"></div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+            <h2 class="text-sm font-bold mb-3">要復習リスト (${reviewQueue.length}件)</h2>
+            ${reviewQueue.length === 0 ? `
+              <div class="p-6 text-center text-xs text-slate-400 bg-slate-50 dark:bg-slate-800/50 rounded-xl">
+                現在、要復習に分類された問題はありません！各単元の演習で「少し不安」「要復習」を押すとここに追加されます。
+              </div>
+            ` : `
+              <div class="space-y-2">
+                ${reviewQueue.map(item => `
+                  <div class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+                    <div>
+                      <div class="text-xs font-bold text-slate-800 dark:text-slate-100">${item.problem.title}</div>
+                      <div class="text-[11px] text-slate-500 mt-0.5">単元${item.unit.number}: ${item.unit.title} • ${item.problem.level}</div>
+                    </div>
+                    <button data-rev-unit="${item.unit.id}" data-rev-idx="${item.idx}" class="rev-go-btn px-3 py-1.5 rounded-lg bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 text-xs font-bold">
+                      解き直す →
+                    </button>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+
+      container.querySelectorAll('.rev-go-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeUnitId = btn.dataset.revUnit;
+          state.activeProblemIdx = parseInt(btn.dataset.revIdx, 10);
+          state.view = 'study';
+          state.studyTab = 'practice';
+          saveState();
+          renderApp();
+        });
+      });
+
+      document.getElementById('startRandomQuizBtn').addEventListener('click', () => {
+        const shuffled = [...allProbs].sort(() => Math.random() - 0.5).slice(0, 5);
+        let qIdx = 0;
+        function showNextRandom() {
+          const box = document.getElementById('randomQuizContainer');
+          if (qIdx >= shuffled.length) {
+            box.innerHTML = `<div class="p-5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 text-center text-sm font-bold text-emerald-800 dark:text-emerald-200">5問ミニ模試 完了！お疲れさまでした！</div>`;
+            return;
+          }
+          const item = shuffled[qIdx];
+          box.innerHTML = `
+            <div class="space-y-2">
+              <div class="flex items-center justify-between text-xs font-bold text-brand-600 dark:text-brand-400 px-1">
+                <span>ランダム模試 第${qIdx + 1}問 / 5問（単元${item.unit.number}: ${item.unit.title}）</span>
+                <button id="nextRandomQBtn" class="px-3 py-1 rounded-lg bg-slate-900 text-white dark:bg-white dark:text-slate-900">次の問題へ →</button>
+              </div>
+              <div id="randomProbSlot"></div>
+            </div>
+          `;
+          renderProblemWidget(document.getElementById('randomProbSlot'), item.problem, item.unit);
+          renderMath(box);
+          document.getElementById('nextRandomQBtn').addEventListener('click', () => { qIdx++; showNextRandom(); });
+        }
+        showNextRandom();
+      });
+    }
+
+    // =========================================================================
+    // 11. MAIN RENDER LOOP & EVENT BINDING
+    // =========================================================================
+    function renderApp() {
+      updateHeaderStats();
+      updateNavTabs();
+      renderSidebar();
+
+      const container = document.getElementById('viewContainer');
+      if (state.view !== 'simulator') stopActiveSim();
+
+      if (state.view === 'dashboard') renderDashboard(container);
+      else if (state.view === 'study') renderStudyView(container);
+      else if (state.view === 'simulator') renderSimulatorView(container);
+      else if (state.view === 'formulas') renderFormulasView(container);
+      else if (state.view === 'review') renderReviewView(container);
+
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+      renderMath(container);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.view = btn.dataset.nav;
+          saveState();
+          renderApp();
+        });
+      });
+
+      document.getElementById('logoHomeBtn').addEventListener('click', () => {
+        state.view = 'dashboard';
+        saveState();
+        renderApp();
+      });
+
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        state.darkMode = !state.darkMode;
+        document.documentElement.classList.toggle('dark', state.darkMode);
+        saveState();
+      });
+
+      document.getElementById('mobileMenuBtn').addEventListener('click', openMobileSidebar);
+      document.getElementById('closeSidebarBtn').addEventListener('click', closeMobileSidebar);
+      document.getElementById('sidebarBackdrop').addEventListener('click', closeMobileSidebar);
+      document.getElementById('unitSearchInput').addEventListener('input', renderSidebar);
+
+      renderApp();
+    });
+  </script>
+</body>
+</html>
